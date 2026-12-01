@@ -7,17 +7,17 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-01T10:04:48-05:00
+  Generated at   : 2026-12-01T10:09:44-05:00
   Generator      : export.sh
 
 REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/dotnet/MyWeatherStudio
   Branch         : main
-  Commit (full)  : f84b3d4e003226557d11f6080d0e30dcf66b068f
-  Commit (short) : f84b3d4
-  Commit date    : 2026-12-01 10:04:18 -0500
-  Commit message : add claude response
+  Commit (full)  : 3c8a4bb1e593137d1699b4609837f5fd8dd76052
+  Commit (short) : 3c8a4bb
+  Commit date    : 2026-12-01 10:09:08 -0500
+  Commit message : run scripts
   Remote origin  : git@github.com:kusl/my-weather-studio.git
   Files included : 140
   Withheld paths : docs/llm/, docs/progress/
@@ -36,6 +36,8 @@ GIT WORKING TREE STATUS (first 20 lines)
 ═════════════════════════════════════════════════════════════════════════════════
  M docs/llm/dump.txt
  M docs/llm/vendor/claude/output.txt
+ D src/Weather.AppHost/CloudflareQuickTunnelExtensions.cs
+ D src/Weather.AppHost/QuickTunnelOptions.cs
 
 ################################################################################
 # FILE: export.sh  [THIS SCRIPT — included for full context]
@@ -2483,43 +2485,6 @@ the cache pointed at a throwaway temp database, asserting the `200` / `400` /
 }
 
 ################################################################################
-# FILE: src/Weather.AppHost/CloudflareQuickTunnelExtensions.cs
-################################################################################
-
---- METADATA ---
-  Relative path:         src/Weather.AppHost/CloudflareQuickTunnelExtensions.cs
-  Size:                  969 B (969 bytes)
-  SHA-256:               37047d18c54554b89023a1bdf814c23d75a75491f4f6e415802da35a75ec1f9b
-
---- CONTENT ---
-using System.Globalization;
-using Aspire.Hosting;
-using Aspire.Hosting.ApplicationModel;
-
-namespace Weather.AppHost;
-
-public static class CloudflareQuickTunnelExtensions
-{
-    public static IResourceBuilder<ExecutableResource> AddCloudflareQuickTunnel(
-        this IDistributedApplicationBuilder builder,
-        string name,
-        IResourceBuilder<IResourceWithEndpoints> target,
-        QuickTunnelOptions options)
-    {
-        ArgumentNullException.ThrowIfNull(builder);
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(options);
-
-        var metricsAddress = string.Create(CultureInfo.InvariantCulture, $"127.0.0.1:{options.MetricsPort}");
-
-        return builder.AddExecutable(name, options.Command, builder.AppHostDirectory)
-            .WithArgs("tunnel", "--no-autoupdate", "--metrics", metricsAddress, "--url", target.GetEndpoint("http"))
-            .WaitFor(target)
-            .ExcludeFromManifest();
-    }
-}
-
-################################################################################
 # FILE: src/Weather.AppHost/Program.cs
 ################################################################################
 
@@ -2571,29 +2536,6 @@ builder.Build().Run();
       }
     }
   }
-}
-
-################################################################################
-# FILE: src/Weather.AppHost/QuickTunnelOptions.cs
-################################################################################
-
---- METADATA ---
-  Relative path:         src/Weather.AppHost/QuickTunnelOptions.cs
-  Size:                  267 B (267 bytes)
-  SHA-256:               ed6789c03f21cf10d9ef1ed13d234c3f3bf6a2e6baa26a4759a41e08d5dfb20b
-
---- CONTENT ---
-namespace Weather.AppHost;
-
-public sealed class QuickTunnelOptions
-{
-    public const string SectionName = "Tunnel";
-
-    public bool Enabled { get; set; }
-
-    public string Command { get; set; } = "cloudflared";
-
-    public int MetricsPort { get; set; } = 20241;
 }
 
 ################################################################################
@@ -9825,9 +9767,9 @@ public sealed class WeatherApiClientTests
 # DUMP SUMMARY
 ################################################################################
   Files dumped   : 140
-  Total size     : 268.5 KiB (274966 bytes)
+  Total size     : 267.3 KiB (273730 bytes)
   Output file    : /home/kushal/src/dotnet/MyWeatherStudio/docs/llm/dump.txt
-  Completed at   : 2026-12-01T10:04:50-05:00
+  Completed at   : 2026-12-01T10:09:46-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################
