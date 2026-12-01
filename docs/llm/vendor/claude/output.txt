@@ -7,19 +7,19 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-01T10:09:29-05:00
+  Generated at   : 2026-12-01T10:39:52-05:00
   Generator      : export.sh
 
 REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/dotnet/MyWeatherStudio
   Branch         : main
-  Commit (full)  : 3c8a4bb1e593137d1699b4609837f5fd8dd76052
-  Commit (short) : 3c8a4bb
-  Commit date    : 2026-12-01 10:09:08 -0500
+  Commit (full)  : b789b2707ac5f0f01a4717617b6016c7002ca6af
+  Commit (short) : b789b27
+  Commit date    : 2026-12-01 10:35:00 -0500
   Commit message : run scripts
   Remote origin  : git@github.com:kusl/my-weather-studio.git
-  Files included : 140
+  Files included : 138
   Withheld paths : docs/llm/, docs/progress/
   Excluded files : export.sh
   Elided files   : LICENSE (metadata and SHA-256 only)
@@ -35,8 +35,6 @@ NOT EVERYTHING TRACKED IS BELOW
 GIT WORKING TREE STATUS (first 20 lines)
 ═════════════════════════════════════════════════════════════════════════════════
  M docs/llm/vendor/claude/output.txt
- D src/Weather.AppHost/CloudflareQuickTunnelExtensions.cs
- D src/Weather.AppHost/QuickTunnelOptions.cs
 
 ################################################################################
 # FILE: export.sh  [THIS SCRIPT — included for full context]
@@ -433,7 +431,7 @@ trap - EXIT
 cat "$OUTPUT_FILE"
 
 ################################################################################
-# FILE TREE  (140 included files)
+# FILE TREE  (138 included files)
 ################################################################################
 .
 ├── .editorconfig
@@ -474,11 +472,9 @@ cat "$OUTPUT_FILE"
 │   │   ├── appsettings.Development.json
 │   │   └── appsettings.json
 │   ├── Weather.AppHost
-│   │   ├── CloudflareQuickTunnelExtensions.cs
 │   │   ├── Program.cs
 │   │   ├── Properties
 │   │   │   └── launchSettings.json
-│   │   ├── QuickTunnelOptions.cs
 │   │   ├── README.md
 │   │   ├── Weather.AppHost.csproj
 │   │   ├── appsettings.json
@@ -9765,10 +9761,10 @@ public sealed class WeatherApiClientTests
 ################################################################################
 # DUMP SUMMARY
 ################################################################################
-  Files dumped   : 140
+  Files dumped   : 138
   Total size     : 267.3 KiB (273730 bytes)
   Output file    : /home/kushal/src/dotnet/MyWeatherStudio/docs/llm/dump.txt
-  Completed at   : 2026-12-01T10:09:31-05:00
+  Completed at   : 2026-12-01T10:39:54-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################
