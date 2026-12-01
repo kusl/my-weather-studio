@@ -1,20 +1,9 @@
-    - TestResults/Weather.Api.Tests-linux-net11.0-report.html
-
-Test run summary: Passed!
-  tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓40/x0/↓0] (553ms)
-  tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓42/x0/↓0] (733ms)
-  tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓7/x0/↓0] (784ms)
-  tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (485ms)
-
-  total: 134
-  failed: 0
-  succeeded: 134
   skipped: 0
-  duration: 1s 009ms
+  duration: 1s 905ms
 
-real	0m2.091s
-user	0m6.236s
-sys	0m0.928s
+real	0m3.698s
+user	0m8.356s
+sys	0m1.086s
 Restore complete (0.2s)
 
 Build succeeded in 0.2s
@@ -82,9 +71,9 @@ Project 'Weather.Web.Tests' has the following package references
 
 (A) : Auto-referenced package.
 
-real	0m1.662s
-user	0m1.301s
-sys	0m0.470s
+real	0m2.149s
+user	0m1.765s
+sys	0m0.518s
 Restore complete (0.2s)
 
 Build succeeded in 0.2s
@@ -103,9 +92,9 @@ The given project `Weather.Core.Tests` has no updates given the current sources.
 The given project `Weather.Infrastructure.Tests` has no updates given the current sources.
 The given project `Weather.Web.Tests` has no updates given the current sources.
 
-real	0m5.110s
-user	0m3.632s
-sys	0m0.519s
+real	0m3.132s
+user	0m3.107s
+sys	0m0.545s
 
 ==> Exporting repository dump
 ################################################################################
@@ -117,17 +106,17 @@ sys	0m0.519s
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-01T09:35:46-05:00
+  Generated at   : 2026-12-01T10:04:48-05:00
   Generator      : export.sh
 
 REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/dotnet/MyWeatherStudio
   Branch         : main
-  Commit (full)  : ec90a14bd6a55f64bb2304b87156f3450de0eca1
-  Commit (short) : ec90a14
-  Commit date    : 2026-12-01 09:34:06 -0500
-  Commit message : run scripts
+  Commit (full)  : f84b3d4e003226557d11f6080d0e30dcf66b068f
+  Commit (short) : f84b3d4
+  Commit date    : 2026-12-01 10:04:18 -0500
+  Commit message : add claude response
   Remote origin  : git@github.com:kusl/my-weather-studio.git
   Files included : 140
   Withheld paths : docs/llm/, docs/progress/
@@ -1282,8 +1271,8 @@ Thumbs.db
 
 --- METADATA ---
   Relative path:         README.md
-  Size:                  10.3 KiB (10536 bytes)
-  SHA-256:               a9f41addc2c19c294833fa930687ef73074af5bdffb84da54065d0f85d1a242b
+  Size:                  11.2 KiB (11467 bytes)
+  SHA-256:               cb51e3937ffab05f1d3dfe201869b965c4d61f01c8e58c2287bde7d03091d383
 
 --- CONTENT ---
 # Weather
@@ -1370,24 +1359,28 @@ start. With JavaScript disabled, a `<noscript>` message explains what to do.
 ./run.sh
 ```
 
-[`run.sh`](run.sh) runs `export.sh`, `dotnet build`, `dotnet test`, then starts
-the Aspire AppHost with a Cloudflare **quick tunnel** in front of the web app.
-When everything is healthy it prints:
+[`run.sh`](run.sh) runs `export.sh`, `dotnet build`, `dotnet test`, starts the
+Aspire AppHost, waits for the web app to be healthy, then starts `cloudflared`
+as a Cloudflare **quick tunnel** in front of it. When everything is up it
+prints:
 
 - **Public** — `https://<random>.trycloudflare.com`, usable from any device.
   It is HTTPS, so browser geolocation works there too.
 - **Local web** — `http://localhost:5080`.
 - **Dashboard** — the Aspire dashboard login link (local only, never tunnelled).
-- **Log** — `artifacts/run/apphost.log`.
+- **Logs** — `artifacts/run/apphost.log` and `artifacts/run/cloudflared.log`.
 
-Ctrl+C stops the AppHost, both services and the tunnel. Options:
+Ctrl+C stops the tunnel, the AppHost and both services; if either the AppHost
+or cloudflared exits on its own, the script stops the other and shows that
+process's log. Options:
 `--skip-export`, `--skip-tests`, `--no-tunnel`, `--help`. Only the web app is
 exposed; the browser never calls the API directly, so the API stays on
 `localhost`. The quick-tunnel hostname changes on every run.
 
-If the public URL never appears, the **tunnel** resource's console log in the
-Aspire dashboard shows cloudflared's own output. A named-tunnel
-`~/.cloudflared/config.yml` can interfere with quick tunnels.
+If the public URL never appears, `artifacts/run/cloudflared.log` has
+cloudflared's own output (for example a rate-limited quick-tunnel request).
+Aspire's "developer certificates may not be fully trusted" notice is harmless
+here: everything local runs over plain HTTP and the tunnel terminates TLS.
 
 ### On your laptop, reachable from your phone
 
@@ -1433,10 +1426,20 @@ other devices.
 
 ### On Windows with Visual Studio
 
-Open `weather.slnx`, set **Weather.AppHost** as the startup project and run the
-`http` profile. The tunnel is off by default (`Tunnel:Enabled` in the AppHost's
-`appsettings.json`); everything else behaves as on Linux. The API's root URL
-(the link shown in the Aspire dashboard) returns a small index of its endpoints.
+Install the Aspire CLI once (`irm https://aspire.dev/install.ps1 | iex` in
+PowerShell), open `weather.slnx`, set **Weather.AppHost** as the startup
+project and run the `http` profile. There is no tunnel on Windows; everything
+else behaves as on Linux. The API's root URL (the link shown in the Aspire
+dashboard) returns a small index of its endpoints.
+
+If F5 fails with *"The path to the DCP executable used for Aspire orchestration
+is required"*, the AppHost was compiled without the Aspire CLI bundle paths
+that the build normally embeds — a known Aspire 17.0 issue with Visual Studio
+builds ([microsoft/aspire#22415](https://github.com/microsoft/aspire/issues/22415)).
+**Rebuild** the AppHost (or delete `src/Weather.AppHost/obj`) and run again.
+The AppHost sets `DisableFastUpToDateCheck` so Visual Studio always lets MSBuild
+refresh those paths before launching. `aspire run` from a terminal is never
+affected, because the CLI passes the paths at runtime.
 
 ### When the forecast doesn't load
 
@@ -1546,8 +1549,8 @@ AGPLv3
 
 --- METADATA ---
   Relative path:         docs/ARCHITECTURE.md
-  Size:                  10.7 KiB (10938 bytes)
-  SHA-256:               12648ed51d040964820ebe61c054c11b4e5b21b8e3536265a6de5ddefe1b1c39
+  Size:                  10.7 KiB (10960 bytes)
+  SHA-256:               f3fcd174609705c0e91e81a473d5a005949acd1b15ae114b364c9ca78c45f3f0
 
 --- CONTENT ---
 # Architecture
@@ -1593,9 +1596,9 @@ The projects map onto clean layers:
   each typed `HttpClient` owns its own policy, so no client ends up with two
   stacked resilience pipelines.
 - **Weather.AppHost** — the Aspire orchestrator that runs API + Web together via
-  `AddDotnetProject`, gates start-up on their health endpoints, and can
-  optionally put a Cloudflare quick tunnel in front of the web app (used by
-  `run.sh`).
+  `AddDotnetProject` and gates start-up on their health endpoints. Public
+  access is not its concern: `run.sh` puts a Cloudflare quick tunnel in front of
+  the web app from outside.
 
 ## The request flow
 
@@ -1795,8 +1798,8 @@ signals appear in the Aspire dashboard with no extra configuration.
 
 --- METADATA ---
   Relative path:         run.sh
-  Size:                  7.4 KiB (7568 bytes)
-  SHA-256:               3b40804d13bdb111dc78e6c6bb99a52e838da729dd66c23ad30a05fd3343f208
+  Size:                  8.3 KiB (8470 bytes)
+  SHA-256:               18f6186631bfab459e8e30e63854dc03da90f217b587b78d962923e240977ab6
 
 --- CONTENT ---
 #!/usr/bin/env bash
@@ -1809,6 +1812,7 @@ APPHOST_PROJECT="${REPOSITORY_ROOT}/src/Weather.AppHost/Weather.AppHost.csproj"
 EXPORT_SCRIPT="${REPOSITORY_ROOT}/export.sh"
 RUN_DIRECTORY="${REPOSITORY_ROOT}/artifacts/run"
 APPHOST_LOG="${RUN_DIRECTORY}/apphost.log"
+TUNNEL_LOG="${RUN_DIRECTORY}/cloudflared.log"
 
 CONFIGURATION="${CONFIGURATION:-Debug}"
 WEB_URL="${WEB_URL:-http://localhost:5080}"
@@ -1822,13 +1826,15 @@ RUN_EXPORT=true
 RUN_TESTS=true
 USE_TUNNEL=true
 APPHOST_PID=""
+TUNNEL_PID=""
+PUBLIC_URL=""
 
 usage() {
     cat <<'USAGE'
 Usage: ./run.sh [--skip-export] [--skip-tests] [--no-tunnel] [--help]
 
-Runs export.sh, builds and tests the solution, then starts the Aspire AppHost
-(API, web app and dashboard) and publishes the web app through a Cloudflare
+Runs export.sh, builds and tests the solution, starts the Aspire AppHost
+(API, web app and dashboard), then publishes the web app through a Cloudflare
 quick tunnel (https://<random>.trycloudflare.com). Ctrl+C stops everything.
 
 Environment overrides:
@@ -1908,22 +1914,20 @@ test_solution() {
     dotnet test --solution "$SOLUTION" --configuration "$CONFIGURATION" --no-build
 }
 
-apphost_running() {
-    [[ -n "$APPHOST_PID" ]] && kill -0 "$APPHOST_PID" 2>/dev/null
+is_running() {
+    [[ -n "$1" ]] && kill -0 "$1" 2>/dev/null
 }
 
 show_log_tail() {
-    [[ -f "$APPHOST_LOG" ]] || return 0
-    printf '\n%s--- last lines of %s ---%s\n' "$BOLD" "$APPHOST_LOG" "$RESET" >&2
-    tail -n 40 "$APPHOST_LOG" >&2 || true
+    [[ -f "$1" ]] || return 0
+    printf '\n%s--- last lines of %s ---%s\n' "$BOLD" "$1" "$RESET" >&2
+    tail -n 40 "$1" >&2 || true
 }
 
 start_apphost() {
     step "Starting the Aspire AppHost"
-    mkdir -p "$RUN_DIRECTORY"
     : > "$APPHOST_LOG"
-    Tunnel__Enabled="$USE_TUNNEL" Tunnel__MetricsPort="$TUNNEL_METRICS_PORT" \
-        setsid dotnet run --project "$APPHOST_PROJECT" --configuration "$CONFIGURATION" --no-build --launch-profile http \
+    setsid dotnet run --project "$APPHOST_PROJECT" --configuration "$CONFIGURATION" --no-build --launch-profile http \
         >"$APPHOST_LOG" 2>&1 </dev/null &
     APPHOST_PID=$!
 }
@@ -1932,38 +1936,50 @@ wait_for_web() {
     step "Waiting for the web app at ${WEB_URL}"
     local deadline=$(( SECONDS + STARTUP_TIMEOUT_SECONDS ))
     until curl -fsS -o /dev/null --max-time 5 "${WEB_URL}/health" 2>/dev/null; do
-        if ! apphost_running; then
-            show_log_tail
+        if ! is_running "$APPHOST_PID"; then
+            show_log_tail "$APPHOST_LOG"
             die "The AppHost exited before the web app became healthy."
         fi
         if (( SECONDS >= deadline )); then
-            show_log_tail
+            show_log_tail "$APPHOST_LOG"
             die "The web app did not become healthy within ${STARTUP_TIMEOUT_SECONDS}s."
         fi
         sleep 2
     done
 }
 
+start_tunnel() {
+    step "Starting the Cloudflare quick tunnel"
+    : > "$TUNNEL_LOG"
+    setsid cloudflared tunnel --no-autoupdate --metrics "127.0.0.1:${TUNNEL_METRICS_PORT}" --url "$WEB_URL" \
+        >"$TUNNEL_LOG" 2>&1 </dev/null &
+    TUNNEL_PID=$!
+}
+
 read_tunnel_hostname() {
-    curl -fsS --max-time 3 "http://127.0.0.1:${TUNNEL_METRICS_PORT}/quicktunnel" 2>/dev/null \
-        | sed -n 's/.*"hostname"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' || true
+    local hostname
+    hostname="$(curl -fsS --max-time 3 "http://127.0.0.1:${TUNNEL_METRICS_PORT}/quicktunnel" 2>/dev/null \
+        | sed -n 's/.*"hostname"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' || true)"
+    if [[ -z "$hostname" ]]; then
+        hostname="$(grep -Eo 'https://[[:alnum:].-]+\.trycloudflare\.com' "$TUNNEL_LOG" 2>/dev/null | head -n 1 | sed 's#^https://##' || true)"
+    fi
+    printf '%s' "$hostname"
 }
 
 wait_for_tunnel() {
-    step "Waiting for the Cloudflare quick tunnel"
     local deadline=$(( SECONDS + TUNNEL_TIMEOUT_SECONDS )) hostname=""
-    while [[ -z "$hostname" ]]; do
+    while true; do
         hostname="$(read_tunnel_hostname)"
         if [[ -n "$hostname" ]]; then
             break
         fi
-        if ! apphost_running; then
-            show_log_tail
-            die "The AppHost exited before the tunnel came up."
+        if ! is_running "$TUNNEL_PID"; then
+            show_log_tail "$TUNNEL_LOG"
+            die "cloudflared exited before the quick tunnel came up."
         fi
         if (( SECONDS >= deadline )); then
-            show_log_tail
-            die "cloudflared did not report a quick tunnel hostname within ${TUNNEL_TIMEOUT_SECONDS}s. Check the 'tunnel' resource logs in the Aspire dashboard."
+            show_log_tail "$TUNNEL_LOG"
+            die "cloudflared did not report a quick tunnel hostname within ${TUNNEL_TIMEOUT_SECONDS}s."
         fi
         sleep 2
     done
@@ -1972,7 +1988,7 @@ wait_for_tunnel() {
     local reachable_deadline=$(( SECONDS + 60 ))
     until curl -fsS -o /dev/null --max-time 10 "${PUBLIC_URL}/health" 2>/dev/null; do
         if (( SECONDS >= reachable_deadline )); then
-            warn "${PUBLIC_URL} is not answering yet; DNS for new quick tunnels can take a minute to propagate."
+            warn "${PUBLIC_URL} is not answering from this machine yet; new quick-tunnel hostnames can take a minute to resolve."
             return 0
         fi
         sleep 3
@@ -1987,26 +2003,49 @@ print_summary() {
     local dashboard
     dashboard="$(dashboard_login_url)"
     printf '\n%s%s%s\n' "$GREEN" "Weather is running." "$RESET"
-    if [[ "$USE_TUNNEL" == true ]]; then
+    if [[ -n "$PUBLIC_URL" ]]; then
         printf '  %-12s %s%s%s\n' "Public:" "$BOLD" "$PUBLIC_URL" "$RESET"
     fi
     printf '  %-12s %s\n' "Local web:" "$WEB_URL"
     printf '  %-12s %s\n' "Dashboard:" "${dashboard:-$DASHBOARD_URL}"
-    printf '  %-12s %s\n' "Log:" "$APPHOST_LOG"
+    printf '  %-12s %s\n' "Logs:" "$RUN_DIRECTORY"
     printf '\nPress Ctrl+C to stop.\n'
 }
 
-stop_apphost() {
-    apphost_running || return 0
-    printf '\nStopping...\n' >&2
-    kill -INT -- "-${APPHOST_PID}" 2>/dev/null || true
+stop_group() {
+    local pid="$1"
+    is_running "$pid" || return 0
+    kill -TERM -- "-${pid}" 2>/dev/null || true
     local deadline=$(( SECONDS + 30 ))
-    while apphost_running && (( SECONDS < deadline )); do
+    while is_running "$pid" && (( SECONDS < deadline )); do
         sleep 1
     done
-    if apphost_running; then
-        kill -KILL -- "-${APPHOST_PID}" 2>/dev/null || true
+    if is_running "$pid"; then
+        kill -KILL -- "-${pid}" 2>/dev/null || true
     fi
+}
+
+stop_all() {
+    if is_running "$TUNNEL_PID" || is_running "$APPHOST_PID"; then
+        printf '\nStopping...\n' >&2
+    fi
+    stop_group "$TUNNEL_PID"
+    stop_group "$APPHOST_PID"
+}
+
+supervise() {
+    local status=0
+    if [[ -n "$TUNNEL_PID" ]]; then
+        wait -n "$APPHOST_PID" "$TUNNEL_PID" || status=$?
+    else
+        wait "$APPHOST_PID" || status=$?
+    fi
+    if ! is_running "$APPHOST_PID"; then
+        show_log_tail "$APPHOST_LOG"
+        die "The AppHost stopped unexpectedly (exit code ${status})."
+    fi
+    show_log_tail "$TUNNEL_LOG"
+    die "cloudflared stopped unexpectedly (exit code ${status})."
 }
 
 main() {
@@ -2024,20 +2063,18 @@ main() {
         test_solution
     fi
 
-    trap stop_apphost EXIT
+    mkdir -p "$RUN_DIRECTORY"
+    trap stop_all EXIT
     trap 'exit 130' INT TERM HUP
 
     start_apphost
     wait_for_web
     if [[ "$USE_TUNNEL" == true ]]; then
+        start_tunnel
         wait_for_tunnel
     fi
     print_summary
-
-    local status=0
-    wait "$APPHOST_PID" || status=$?
-    show_log_tail
-    die "The AppHost stopped unexpectedly (exit code ${status})."
+    supervise
 }
 
 main "$@"
@@ -2587,30 +2624,22 @@ public static class CloudflareQuickTunnelExtensions
 
 --- METADATA ---
   Relative path:         src/Weather.AppHost/Program.cs
-  Size:                  698 B (698 bytes)
-  SHA-256:               0e79345d3ecc657416456b39361ec68e330fab7169df7c338e578881f64cbab7
+  Size:                  404 B (404 bytes)
+  SHA-256:               982537fedbdaae6f00f159e3ed3568ec4e145bb92f959521f205d33aa1e59195
 
 --- CONTENT ---
 using Aspire.Hosting;
-using Microsoft.Extensions.Configuration;
-using Weather.AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
 var api = builder.AddDotnetProject("api", "../Weather.Api/Weather.Api.csproj")
     .WithHttpHealthCheck("/health");
 
-var web = builder.AddDotnetProject("web", "../Weather.Web/Weather.Web.csproj")
+builder.AddDotnetProject("web", "../Weather.Web/Weather.Web.csproj")
     .WithReference(api)
     .WaitFor(api)
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints();
-
-var tunnel = builder.Configuration.GetSection(QuickTunnelOptions.SectionName).Get<QuickTunnelOptions>() ?? new QuickTunnelOptions();
-if (tunnel.Enabled)
-{
-    builder.AddCloudflareQuickTunnel("tunnel", web, tunnel);
-}
 
 builder.Build().Run();
 
@@ -2672,8 +2701,8 @@ public sealed class QuickTunnelOptions
 
 --- METADATA ---
   Relative path:         src/Weather.AppHost/README.md
-  Size:                  3.7 KiB (3818 bytes)
-  SHA-256:               4af28455a62bc54ef75b61f6e7ede9f27b83938e5c402fb5b29858cf22da4372
+  Size:                  3.3 KiB (3413 bytes)
+  SHA-256:               f3a997281bfbcce430f5e03ff4bb2c91fc3428bafe3b3fbccade25e867bcd48b
 
 --- CONTENT ---
 # Weather.AppHost
@@ -2708,16 +2737,11 @@ That starts:
 var api = builder.AddDotnetProject("api", "../Weather.Api/Weather.Api.csproj")
     .WithHttpHealthCheck("/health");
 
-var web = builder.AddDotnetProject("web", "../Weather.Web/Weather.Web.csproj")
+builder.AddDotnetProject("web", "../Weather.Web/Weather.Web.csproj")
     .WithReference(api)
     .WaitFor(api)
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints();
-
-if (tunnel.Enabled)
-{
-    builder.AddCloudflareQuickTunnel("tunnel", web, tunnel);
-}
 ```
 
 - This is the Aspire 17 project model. The AppHost uses plain
@@ -2738,41 +2762,28 @@ if (tunnel.Enabled)
 The dashboard and orchestrator (DCP) come from the Aspire CLI bundle. When the
 CLI isn't installed, the build obtains the bundle through the SDK's `dnx`.
 
-## Cloudflare quick tunnel
+## Visual Studio
 
-`CloudflareQuickTunnelExtensions.AddCloudflareQuickTunnel` adds an executable
-resource that runs
+Visual Studio launches the compiled AppHost directly, so the DCP and dashboard
+locations must be embedded in the assembly at build time (the Aspire CLI passes
+them at runtime instead). `DisableFastUpToDateCheck` in the project file makes
+every F5 go through MSBuild so those paths are always refreshed. If an F5 still
+reports a missing DCP `CliPath`/`DashboardPath`, rebuild the AppHost; see
+[microsoft/aspire#22415](https://github.com/microsoft/aspire/issues/22415).
 
-```text
-cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:<MetricsPort> --url <web http endpoint>
-```
+## Public access
 
-after the web app is healthy. It is excluded from the publish manifest and is
-off unless configured (`QuickTunnelOptions`, section `Tunnel`):
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `Tunnel:Enabled` | `false` | Start the tunnel resource |
-| `Tunnel:Command` | `cloudflared` | Executable name or path |
-| `Tunnel:MetricsPort` | `20241` | Local metrics port; `GET /quicktunnel` returns the public hostname |
-
-[`run.sh`](../../run.sh) sets `Tunnel__Enabled=true` and reads the hostname from
-the metrics endpoint. To use it without the script:
-
-```bash
-Tunnel__Enabled=true dotnet run --project src/Weather.AppHost
-```
-
-The public URL also appears in the **tunnel** resource's console log. Only the
-web app is tunnelled; the API and the Aspire dashboard stay on `localhost`.
+The AppHost has no tunnel of its own. [`run.sh`](../../run.sh) starts
+`cloudflared` next to it once the web app is healthy, so orchestration and
+public exposure stay separate concerns and the dashboard is never exposed.
 
 ## Profiles
 
 `Properties/launchSettings.json` has a single `http` profile with the dashboard
 on `http://localhost:15080` and `ASPIRE_ALLOW_UNSECURED_TRANSPORT=true`, so no
 developer certificate is needed. Aspire proxies service endpoints on
-`localhost`; for access from other devices use the quick tunnel above or run the
-API and web projects directly (see the [root README](../../README.md#run-it)).
+`localhost`; for access from other devices use `run.sh` or run the API and web
+projects directly (see the [root README](../../README.md#run-it)).
 
 ## Observability
 
@@ -2787,8 +2798,8 @@ dashboard with no extra configuration.
 
 --- METADATA ---
   Relative path:         src/Weather.AppHost/Weather.AppHost.csproj
-  Size:                  416 B (416 bytes)
-  SHA-256:               93f837677ec8e6233568ef6cc0a735f25aa2dc9567833a8b804031d3e5dd1ce1
+  Size:                  478 B (478 bytes)
+  SHA-256:               6b7019e680107384c7b5b0f529e142f6a70581b856418430f4dd0d3343605a8b
 
 --- CONTENT ---
 <Project Sdk="Microsoft.NET.Sdk">
@@ -2797,6 +2808,7 @@ dashboard with no extra configuration.
     <OutputType>Exe</OutputType>
     <Description>Aspire AppHost: orchestrates the API and the Blazor dashboard.</Description>
     <UserSecretsId>weather-apphost-7c2f9d10</UserSecretsId>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
   </PropertyGroup>
 
   <ItemGroup>
@@ -2812,8 +2824,8 @@ dashboard with no extra configuration.
 
 --- METADATA ---
   Relative path:         src/Weather.AppHost/appsettings.json
-  Size:                  254 B (254 bytes)
-  SHA-256:               a9b304b83d566fcd0b1c50b8a4a11c85a395cc2dfcd9d409630988073d37ad94
+  Size:                  158 B (158 bytes)
+  SHA-256:               42f506bc3a9d676eecf304ff7482b89cd46f448d4964ee87d55d116b5dae3954
 
 --- CONTENT ---
 {
@@ -2823,11 +2835,6 @@ dashboard with no extra configuration.
       "Microsoft.AspNetCore": "Warning",
       "Aspire.Hosting.Dcp": "Warning"
     }
-  },
-  "Tunnel": {
-    "Enabled": false,
-    "Command": "cloudflared",
-    "MetricsPort": 20241
   }
 }
 
@@ -9917,37 +9924,37 @@ public sealed class WeatherApiClientTests
 # DUMP SUMMARY
 ################################################################################
   Files dumped   : 140
-  Total size     : 267.4 KiB (273844 bytes)
+  Total size     : 268.5 KiB (274966 bytes)
   Output file    : /home/kushal/src/dotnet/MyWeatherStudio/docs/llm/dump.txt
-  Completed at   : 2026-12-01T09:35:47-05:00
+  Completed at   : 2026-12-01T10:04:50-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################
 
 ==> Building (Debug)
 Restore complete (0.2s)
+  Weather.ServiceDefaults net11.0 succeeded (0.1s) → src/Weather.ServiceDefaults/bin/Debug/net11.0/Weather.ServiceDefaults.dll
   Weather.Core net11.0 succeeded (0.0s) → src/Weather.Core/bin/Debug/net11.0/Weather.Core.dll
-  Weather.ServiceDefaults net11.0 succeeded (0.0s) → src/Weather.ServiceDefaults/bin/Debug/net11.0/Weather.ServiceDefaults.dll
   Weather.AppHost net11.0 succeeded (0.1s) → src/Weather.AppHost/bin/Debug/net11.0/Weather.AppHost.dll
-  Weather.Infrastructure net11.0 succeeded (0.0s) → src/Weather.Infrastructure/bin/Debug/net11.0/Weather.Infrastructure.dll
-  Weather.Core.Tests net11.0 succeeded (0.0s) → tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll
+  Weather.Infrastructure net11.0 succeeded (0.1s) → src/Weather.Infrastructure/bin/Debug/net11.0/Weather.Infrastructure.dll
+  Weather.Core.Tests net11.0 succeeded (0.1s) → tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll
   Weather.Infrastructure.Tests net11.0 succeeded (0.1s) → tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll
   Weather.Api net11.0 succeeded (0.1s) → src/Weather.Api/bin/Debug/net11.0/Weather.Api.dll
   Weather.Api.Tests net11.0 succeeded (0.1s) → tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll
   Weather.Web net11.0 succeeded (0.3s) → src/Weather.Web/bin/Debug/net11.0/Weather.Web.dll
   Weather.Web.Tests net11.0 succeeded (0.1s) → tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll
 
-Build succeeded in 0.6s
+Build succeeded in 0.7s
 
 ==> Testing
 Running tests from tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64)
+Running tests from tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64)
 Running tests from tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64)
 Running tests from tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64)
-Running tests from tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64)
-tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (3s 265ms)
-tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓40/x0/↓0] (3s 375ms)
-tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓42/x0/↓0] (3s 591ms)
-tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓7/x0/↓0] (3s 593ms)
+tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (540ms)
+tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓40/x0/↓0] (643ms)
+tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓42/x0/↓0] (860ms)
+tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓7/x0/↓0] (906ms)
 
   In process file artifacts produced:
     - TestResults/Weather.Core.Tests-linux-net11.0-report.html
@@ -9956,42 +9963,35 @@ tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) pa
     - TestResults/Weather.Api.Tests-linux-net11.0-report.html
 
 Test run summary: Passed!
-  tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓40/x0/↓0] (3s 375ms)
-  tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓42/x0/↓0] (3s 591ms)
-  tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (3s 265ms)
-  tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓7/x0/↓0] (3s 593ms)
+  tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓42/x0/↓0] (860ms)
+  tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓7/x0/↓0] (906ms)
+  tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓40/x0/↓0] (643ms)
+  tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (540ms)
 
   total: 134
   failed: 0
   succeeded: 134
   skipped: 0
-  duration: 3s 820ms
+  duration: 1s 146ms
 
 ==> Starting the Aspire AppHost
 
 ==> Waiting for the web app at http://localhost:5080
 
-==> Waiting for the Cloudflare quick tunnel
+==> Starting the Cloudflare quick tunnel
+warning: https://powerseller-publications-barry-nikon.trycloudflare.com is not answering from this machine yet; new quick-tunnel hostnames can take a minute to resolve.
 
---- last lines of /home/kushal/src/dotnet/MyWeatherStudio/artifacts/run/apphost.log ---
-Using launch settings from /home/kushal/src/dotnet/MyWeatherStudio/src/Weather.AppHost/Properties/launchSettings.json...
-🔐 Trusting certificates...
-🚨 Developer certificates may not be fully trusted (trust exit code was: PartiallyFailedToTrustTheCertificate).
-Connecting to AppHost...
-Starting dashboard...
+Weather is running.
+  Public:      https://powerseller-publications-barry-nikon.trycloudflare.com
+  Local web:   http://localhost:5080
+  Dashboard:   http://localhost:15080/login?t=515060cae09d97f0c39190d84783cf09http://localhost:15080/login?t=515060cae09d97f0c39190d84783cf09
+  Logs:        /home/kushal/src/dotnet/MyWeatherStudio/artifacts/run
 
-     AppHost:  Weather.AppHost.csproj                                            
-                                                                                 
-   Dashboard:  http://localhost:15080/login?t=17bc528bd4b725fd61a6d1fb0e70e85a   
-                                                                                 
-        Logs:  /home/kushal/.aspire/logs/cli_20261201T143553_51aa6be6.log        
-                                                            
-               Press CTRL+C to stop the AppHost and exit.   
-error: cloudflared did not report a quick tunnel hostname within 90s. Check the 'tunnel' resource logs in the Aspire dashboard.
-
+Press Ctrl+C to stop.
+^C
 Stopping...
 
-real	2m11.854s
-user	0m7.325s
-sys	0m2.330s
+real	4m0.951s
+user	0m44.238s
+sys	0m3.498s
 kushal@fedora:~/src/dotnet/MyWeatherStudio$ 
