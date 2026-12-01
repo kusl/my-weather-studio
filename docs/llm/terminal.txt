@@ -829,19 +829,19 @@ kushal@fedora:~/src/dotnet/MyWeatherStudio$ cd ~/src/dotnet/MyWeatherStudio/src/
                Press CTRL+C to stop the AppHost and exit.   
 ^C
 🛑 Stopping Aspire.
+kushal@fedora:~/src/dotnet/MyWeatherStudio/src/Weather.AppHost$ cd ~/src/dotnet/MyWeatherStudio/src/Weather.AppHost && aspire run
+🚨 Developer certificates may not be fully trusted (trust exit code was: PartiallyFailedToTrustTheCertificate).
+
+     AppHost:  Weather.AppHost.csproj                                            
+                                                                                 
+   Dashboard:  http://localhost:15080/login?t=544a5d0c14c94f4ab579d9d0d8867ec5   
+                                                                                 
+        Logs:  /home/kushal/.aspire/logs/cli_20261130T192818_c3b8dbeb.log        
+                                                            
+               Press CTRL+C to stop the AppHost and exit.   
+	^C^
+🛑 Stopping Aspire.
 kushal@fedora:~/src/dotnet/MyWeatherStudio/src/Weather.AppHost$ 
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
