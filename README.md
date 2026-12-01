@@ -82,24 +82,28 @@ start. With JavaScript disabled, a `<noscript>` message explains what to do.
 ./run.sh
 ```
 
-[`run.sh`](run.sh) runs `export.sh`, `dotnet build`, `dotnet test`, then starts
-the Aspire AppHost with a Cloudflare **quick tunnel** in front of the web app.
-When everything is healthy it prints:
+[`run.sh`](run.sh) runs `export.sh`, `dotnet build`, `dotnet test`, starts the
+Aspire AppHost, waits for the web app to be healthy, then starts `cloudflared`
+as a Cloudflare **quick tunnel** in front of it. When everything is up it
+prints:
 
 - **Public** — `https://<random>.trycloudflare.com`, usable from any device.
   It is HTTPS, so browser geolocation works there too.
 - **Local web** — `http://localhost:5080`.
 - **Dashboard** — the Aspire dashboard login link (local only, never tunnelled).
-- **Log** — `artifacts/run/apphost.log`.
+- **Logs** — `artifacts/run/apphost.log` and `artifacts/run/cloudflared.log`.
 
-Ctrl+C stops the AppHost, both services and the tunnel. Options:
+Ctrl+C stops the tunnel, the AppHost and both services; if either the AppHost
+or cloudflared exits on its own, the script stops the other and shows that
+process's log. Options:
 `--skip-export`, `--skip-tests`, `--no-tunnel`, `--help`. Only the web app is
 exposed; the browser never calls the API directly, so the API stays on
 `localhost`. The quick-tunnel hostname changes on every run.
 
-If the public URL never appears, the **tunnel** resource's console log in the
-Aspire dashboard shows cloudflared's own output. A named-tunnel
-`~/.cloudflared/config.yml` can interfere with quick tunnels.
+If the public URL never appears, `artifacts/run/cloudflared.log` has
+cloudflared's own output (for example a rate-limited quick-tunnel request).
+Aspire's "developer certificates may not be fully trusted" notice is harmless
+here: everything local runs over plain HTTP and the tunnel terminates TLS.
 
 ### On your laptop, reachable from your phone
 
@@ -145,10 +149,20 @@ other devices.
 
 ### On Windows with Visual Studio
 
-Open `weather.slnx`, set **Weather.AppHost** as the startup project and run the
-`http` profile. The tunnel is off by default (`Tunnel:Enabled` in the AppHost's
-`appsettings.json`); everything else behaves as on Linux. The API's root URL
-(the link shown in the Aspire dashboard) returns a small index of its endpoints.
+Install the Aspire CLI once (`irm https://aspire.dev/install.ps1 | iex` in
+PowerShell), open `weather.slnx`, set **Weather.AppHost** as the startup
+project and run the `http` profile. There is no tunnel on Windows; everything
+else behaves as on Linux. The API's root URL (the link shown in the Aspire
+dashboard) returns a small index of its endpoints.
+
+If F5 fails with *"The path to the DCP executable used for Aspire orchestration
+is required"*, the AppHost was compiled without the Aspire CLI bundle paths
+that the build normally embeds — a known Aspire 17.0 issue with Visual Studio
+builds ([microsoft/aspire#22415](https://github.com/microsoft/aspire/issues/22415)).
+**Rebuild** the AppHost (or delete `src/Weather.AppHost/obj`) and run again.
+The AppHost sets `DisableFastUpToDateCheck` so Visual Studio always lets MSBuild
+refresh those paths before launching. `aspire run` from a terminal is never
+affected, because the CLI passes the paths at runtime.
 
 ### When the forecast doesn't load
 

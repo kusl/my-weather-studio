@@ -30,16 +30,11 @@ That starts:
 var api = builder.AddDotnetProject("api", "../Weather.Api/Weather.Api.csproj")
     .WithHttpHealthCheck("/health");
 
-var web = builder.AddDotnetProject("web", "../Weather.Web/Weather.Web.csproj")
+builder.AddDotnetProject("web", "../Weather.Web/Weather.Web.csproj")
     .WithReference(api)
     .WaitFor(api)
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints();
-
-if (tunnel.Enabled)
-{
-    builder.AddCloudflareQuickTunnel("tunnel", web, tunnel);
-}
 ```
 
 - This is the Aspire 17 project model. The AppHost uses plain
@@ -60,41 +55,28 @@ if (tunnel.Enabled)
 The dashboard and orchestrator (DCP) come from the Aspire CLI bundle. When the
 CLI isn't installed, the build obtains the bundle through the SDK's `dnx`.
 
-## Cloudflare quick tunnel
+## Visual Studio
 
-`CloudflareQuickTunnelExtensions.AddCloudflareQuickTunnel` adds an executable
-resource that runs
+Visual Studio launches the compiled AppHost directly, so the DCP and dashboard
+locations must be embedded in the assembly at build time (the Aspire CLI passes
+them at runtime instead). `DisableFastUpToDateCheck` in the project file makes
+every F5 go through MSBuild so those paths are always refreshed. If an F5 still
+reports a missing DCP `CliPath`/`DashboardPath`, rebuild the AppHost; see
+[microsoft/aspire#22415](https://github.com/microsoft/aspire/issues/22415).
 
-```text
-cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:<MetricsPort> --url <web http endpoint>
-```
+## Public access
 
-after the web app is healthy. It is excluded from the publish manifest and is
-off unless configured (`QuickTunnelOptions`, section `Tunnel`):
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `Tunnel:Enabled` | `false` | Start the tunnel resource |
-| `Tunnel:Command` | `cloudflared` | Executable name or path |
-| `Tunnel:MetricsPort` | `20241` | Local metrics port; `GET /quicktunnel` returns the public hostname |
-
-[`run.sh`](../../run.sh) sets `Tunnel__Enabled=true` and reads the hostname from
-the metrics endpoint. To use it without the script:
-
-```bash
-Tunnel__Enabled=true dotnet run --project src/Weather.AppHost
-```
-
-The public URL also appears in the **tunnel** resource's console log. Only the
-web app is tunnelled; the API and the Aspire dashboard stay on `localhost`.
+The AppHost has no tunnel of its own. [`run.sh`](../../run.sh) starts
+`cloudflared` next to it once the web app is healthy, so orchestration and
+public exposure stay separate concerns and the dashboard is never exposed.
 
 ## Profiles
 
 `Properties/launchSettings.json` has a single `http` profile with the dashboard
 on `http://localhost:15080` and `ASPIRE_ALLOW_UNSECURED_TRANSPORT=true`, so no
 developer certificate is needed. Aspire proxies service endpoints on
-`localhost`; for access from other devices use the quick tunnel above or run the
-API and web projects directly (see the [root README](../../README.md#run-it)).
+`localhost`; for access from other devices use `run.sh` or run the API and web
+projects directly (see the [root README](../../README.md#run-it)).
 
 ## Observability
 

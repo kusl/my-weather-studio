@@ -4,6 +4,7 @@
     <OutputType>Exe</OutputType>
     <Description>Aspire AppHost: orchestrates the API and the Blazor dashboard.</Description>
     <UserSecretsId>weather-apphost-7c2f9d10</UserSecretsId>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
   </PropertyGroup>
 
   <ItemGroup>

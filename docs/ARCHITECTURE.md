@@ -41,9 +41,9 @@ The projects map onto clean layers:
   each typed `HttpClient` owns its own policy, so no client ends up with two
   stacked resilience pipelines.
 - **Weather.AppHost** — the Aspire orchestrator that runs API + Web together via
-  `AddDotnetProject`, gates start-up on their health endpoints, and can
-  optionally put a Cloudflare quick tunnel in front of the web app (used by
-  `run.sh`).
+  `AddDotnetProject` and gates start-up on their health endpoints. Public
+  access is not its concern: `run.sh` puts a Cloudflare quick tunnel in front of
+  the web app from outside.
 
 ## The request flow
 
