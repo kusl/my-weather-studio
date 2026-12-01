@@ -1,3 +1,4 @@
+using Polly.Timeout;
 using Weather.ServiceDefaults;
 using Weather.Web.Components;
 using Weather.Web.Services;
@@ -13,7 +14,8 @@ builder.Services.AddScoped<IGeolocationService, GeolocationService>();
 
 var apiBaseUrl = new Uri(builder.Configuration["WeatherApi:BaseUrl"] ?? "https+http://api");
 builder.Services.AddHttpClient<IWeatherApiClient, WeatherApiClient>(client => client.BaseAddress = apiBaseUrl)
-    .AddStandardResilienceHandler();
+    .AddStandardResilienceHandler(static options =>
+        options.Retry.ShouldHandle = static args => ValueTask.FromResult(args.Outcome.Exception is HttpRequestException or TimeoutRejectedException));
 
 var app = builder.Build();
 

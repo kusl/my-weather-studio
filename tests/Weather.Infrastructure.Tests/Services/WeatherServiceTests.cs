@@ -55,14 +55,13 @@ public sealed class WeatherServiceTests
     public async Task GetForecast_on_full_miss_fetches_stores_and_schedules_warming()
     {
         var h = new Harness();
-        h.Nws.GetPointMetadataAsync(Arg.Any<GeoCoordinate>(), Arg.Any<CancellationToken>()).Returns(Meta());
+        h.Nws.GetPointMetadataAsync(Arg.Any<GeoCoordinate>(), Arg.Any<CancellationToken>()).Returns(new PointLookupResult.Found(Meta()));
         h.Nws.GetForecastAsync(Arg.Any<GridPoint>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ForecastFetchResult.Fetched(ForecastFor(Grid), "\"e\"", TimeSpan.FromMinutes(30)));
 
         var result = await h.Service.GetForecastAsync(Coord);
 
-        result.ShouldNotBeNull();
-        result!.Grid.ShouldBe(Grid);
+        result.ShouldBeOfType<ForecastLookupResult.Found>().Forecast.Grid.ShouldBe(Grid);
         await h.MetadataCache.Received(1).UpsertAsync(Arg.Any<CachedPointMetadata>(), Arg.Any<CancellationToken>());
         await h.ForecastCache.Received(1).UpsertAsync(Arg.Any<CachedForecast>(), Arg.Any<CancellationToken>());
         h.Warmer.Received(1).RequestWarming(Grid);
@@ -89,7 +88,7 @@ public sealed class WeatherServiceTests
 
         var result = await h.Service.GetForecastAsync(Coord);
 
-        result.ShouldNotBeNull();
+        result.ShouldBeOfType<ForecastLookupResult.Found>();
         await h.Nws.DidNotReceive().GetForecastAsync(Arg.Any<GridPoint>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
     }
 
@@ -104,8 +103,7 @@ public sealed class WeatherServiceTests
 
         var result = await h.Service.GetForecastAsync(Coord);
 
-        result.ShouldNotBeNull();
-        result!.Periods[0].ShortForecast.ShouldBe("Sunny");
+        result.ShouldBeOfType<ForecastLookupResult.Found>().Forecast.Periods[0].ShortForecast.ShouldBe("Sunny");
         await h.ForecastCache.Received(1).UpsertAsync(
             Arg.Is<CachedForecast>(c =>
                 c.ETag == "\"e2\"" &&
@@ -125,33 +123,58 @@ public sealed class WeatherServiceTests
 
         var result = await h.Service.GetForecastAsync(Coord);
 
-        result.ShouldNotBeNull();
-        result!.Grid.ShouldBe(Grid);
+        result.ShouldBeOfType<ForecastLookupResult.Found>().Forecast.Grid.ShouldBe(Grid);
         await h.ForecastCache.DidNotReceive().UpsertAsync(Arg.Any<CachedForecast>(), Arg.Any<CancellationToken>());
     }
 
     [Test]
-    public async Task GetForecast_not_found_without_cache_returns_null()
+    public async Task GetForecast_not_found_without_cache_is_not_covered()
     {
         var h = new Harness();
         h.MetadataCache.GetAsync(Arg.Any<GeoCoordinate>(), Arg.Any<CancellationToken>()).Returns(FreshMeta());
         h.Nws.GetForecastAsync(Arg.Any<GridPoint>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ForecastFetchResult.NotFound());
 
-        (await h.Service.GetForecastAsync(Coord)).ShouldBeNull();
+        (await h.Service.GetForecastAsync(Coord)).ShouldBeOfType<ForecastLookupResult.NotCovered>();
     }
 
     [Test]
-    public async Task GetForecast_with_unresolvable_metadata_and_no_cache_returns_null()
+    public async Task GetForecast_unavailable_without_cache_reports_the_reason()
     {
         var h = new Harness();
-        // metadata cache empty + NWS resolve returns null
-        h.Nws.GetPointMetadataAsync(Arg.Any<GeoCoordinate>(), Arg.Any<CancellationToken>())
-            .Returns((PointMetadata?)null);
+        h.MetadataCache.GetAsync(Arg.Any<GeoCoordinate>(), Arg.Any<CancellationToken>()).Returns(FreshMeta());
+        h.Nws.GetForecastAsync(Arg.Any<GridPoint>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns(new ForecastFetchResult.Unavailable("NWS forecast returned HTTP 500 (InternalServerError)."));
 
         var result = await h.Service.GetForecastAsync(Coord);
 
-        result.ShouldBeNull();
+        result.ShouldBeOfType<ForecastLookupResult.Unavailable>().Reason.ShouldBe("NWS forecast returned HTTP 500 (InternalServerError).");
+        h.Warmer.DidNotReceive().RequestWarming(Arg.Any<GridPoint>());
+    }
+
+    [Test]
+    public async Task GetForecast_with_uncovered_point_and_no_cache_is_not_covered()
+    {
+        var h = new Harness();
+        h.Nws.GetPointMetadataAsync(Arg.Any<GeoCoordinate>(), Arg.Any<CancellationToken>())
+            .Returns(new PointLookupResult.NotCovered());
+
+        var result = await h.Service.GetForecastAsync(Coord);
+
+        result.ShouldBeOfType<ForecastLookupResult.NotCovered>();
+        await h.Nws.DidNotReceive().GetForecastAsync(Arg.Any<GridPoint>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public async Task GetForecast_with_unreachable_points_and_no_cache_is_unavailable()
+    {
+        var h = new Harness();
+        h.Nws.GetPointMetadataAsync(Arg.Any<GeoCoordinate>(), Arg.Any<CancellationToken>())
+            .Returns(new PointLookupResult.Unavailable("NWS points request failed: connection refused"));
+
+        var result = await h.Service.GetForecastAsync(Coord);
+
+        result.ShouldBeOfType<ForecastLookupResult.Unavailable>().Reason.ShouldBe("NWS points request failed: connection refused");
         await h.Nws.DidNotReceive().GetForecastAsync(Arg.Any<GridPoint>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
     }
 
@@ -161,13 +184,13 @@ public sealed class WeatherServiceTests
         var h = new Harness();
         h.MetadataCache.GetAsync(Arg.Any<GeoCoordinate>(), Arg.Any<CancellationToken>()).Returns(StaleMeta());
         h.Nws.GetPointMetadataAsync(Arg.Any<GeoCoordinate>(), Arg.Any<CancellationToken>())
-            .Returns((PointMetadata?)null);
+            .Returns(new PointLookupResult.Unavailable("timeout"));
         h.Nws.GetForecastAsync(Arg.Any<GridPoint>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ForecastFetchResult.Fetched(ForecastFor(Grid), "\"e\"", TimeSpan.FromMinutes(30)));
 
         var result = await h.Service.GetForecastAsync(Coord);
 
-        result.ShouldNotBeNull();
+        result.ShouldBeOfType<ForecastLookupResult.Found>();
         await h.Nws.Received(1).GetPointMetadataAsync(Arg.Any<GeoCoordinate>(), Arg.Any<CancellationToken>());
     }
 
@@ -184,23 +207,34 @@ public sealed class WeatherServiceTests
         h.ForecastCache.GetAsync(neighborB, Arg.Any<CancellationToken>()).Returns(FreshForecast(neighborB));
         // every other surrounding cell returns null (the NSubstitute default)
 
-        var result = await h.Service.GetNeighborhoodForecastAsync(Coord);
+        var result = (await h.Service.GetNeighborhoodForecastAsync(Coord))
+            .ShouldBeOfType<NeighborhoodLookupResult.Found>().Neighborhood;
 
-        result.ShouldNotBeNull();
-        result!.Primary.Grid.ShouldBe(Grid);
+        result.Primary.Grid.ShouldBe(Grid);
         result.Neighbors.Count.ShouldBe(2);
         result.Neighbors.Select(n => n.Grid).ShouldBe(new[] { neighborA, neighborB }, ignoreOrder: true);
         h.Warmer.Received(1).RequestWarming(Grid);
     }
 
     [Test]
-    public async Task GetNeighborhood_without_metadata_returns_null()
+    public async Task GetNeighborhood_without_coverage_is_not_covered()
     {
         var h = new Harness();
         h.Nws.GetPointMetadataAsync(Arg.Any<GeoCoordinate>(), Arg.Any<CancellationToken>())
-            .Returns((PointMetadata?)null);
+            .Returns(new PointLookupResult.NotCovered());
 
-        (await h.Service.GetNeighborhoodForecastAsync(Coord)).ShouldBeNull();
+        (await h.Service.GetNeighborhoodForecastAsync(Coord)).ShouldBeOfType<NeighborhoodLookupResult.NotCovered>();
+    }
+
+    [Test]
+    public async Task GetNeighborhood_when_points_unreachable_is_unavailable()
+    {
+        var h = new Harness();
+        h.Nws.GetPointMetadataAsync(Arg.Any<GeoCoordinate>(), Arg.Any<CancellationToken>())
+            .Returns(new PointLookupResult.Unavailable("down"));
+
+        (await h.Service.GetNeighborhoodForecastAsync(Coord))
+            .ShouldBeOfType<NeighborhoodLookupResult.Unavailable>().Reason.ShouldBe("down");
     }
 
     [Test]

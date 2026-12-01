@@ -8,5 +8,5 @@ public closed record ForecastFetchResult
 
     public sealed record NotFound : ForecastFetchResult;
 
-    public sealed record Unavailable : ForecastFetchResult;
+    public sealed record Unavailable(string? Reason = null) : ForecastFetchResult;
 }

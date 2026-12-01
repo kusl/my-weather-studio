@@ -18,7 +18,7 @@ internal sealed class NwsApiClient(HttpClient httpClient, WeatherTelemetry telem
     private const string PointsEndpoint = "points";
     private const string ForecastEndpoint = "forecast";
 
-    public async Task<PointMetadata?> GetPointMetadataAsync(GeoCoordinate coordinate, CancellationToken cancellationToken = default)
+    public async Task<PointLookupResult> GetPointMetadataAsync(GeoCoordinate coordinate, CancellationToken cancellationToken = default)
     {
         using var activity = telemetry.ActivitySource.StartActivity("NWS points", ActivityKind.Internal);
         activity?.SetTag("weather.coordinate", coordinate.ToApiString());
@@ -33,25 +33,25 @@ internal sealed class NwsApiClient(HttpClient httpClient, WeatherTelemetry telem
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
                 logger.NoPointCoverage(coordinate);
-                return null;
+                return new PointLookupResult.NotCovered();
             }
 
             if (!response.IsSuccessStatusCode)
             {
                 RecordFailure(PointsEndpoint, response.StatusCode);
                 logger.PointsFailed((int)response.StatusCode, coordinate);
-                return null;
+                return new PointLookupResult.Unavailable(DescribeStatus(PointsEndpoint, response.StatusCode));
             }
 
             var payload = await response.Content.ReadFromJsonAsync(WeatherJsonContext.Default.NwsPointResponse, cancellationToken);
             if (payload?.Properties is not { GridId: { } gridId } properties)
             {
                 logger.PointsPayloadIncomplete(coordinate);
-                return null;
+                return new PointLookupResult.Unavailable("NWS points response did not include grid metadata.");
             }
 
             var location = properties.RelativeLocation?.Properties;
-            return new PointMetadata(
+            return new PointLookupResult.Found(new PointMetadata(
                 Query: coordinate,
                 Grid: new GridPoint(gridId, properties.GridX, properties.GridY),
                 ForecastUrl: properties.Forecast ?? string.Empty,
@@ -59,14 +59,14 @@ internal sealed class NwsApiClient(HttpClient httpClient, WeatherTelemetry telem
                 City: location?.City,
                 State: location?.State,
                 TimeZone: properties.TimeZone,
-                RadarStation: properties.RadarStation);
+                RadarStation: properties.RadarStation));
         }
         catch (Exception ex) when (IsUpstreamFailure(ex, cancellationToken))
         {
             RecordFailure(PointsEndpoint, statusCode: null);
             activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
             logger.PointsRequestFailed(ex, coordinate);
-            return null;
+            return new PointLookupResult.Unavailable(DescribeException(PointsEndpoint, ex));
         }
     }
 
@@ -106,19 +106,19 @@ internal sealed class NwsApiClient(HttpClient httpClient, WeatherTelemetry telem
                 case HttpStatusCode.TooManyRequests:
                     telemetry.RecordThrottled(ForecastEndpoint);
                     logger.ForecastThrottled(grid);
-                    return new ForecastFetchResult.Unavailable();
+                    return new ForecastFetchResult.Unavailable(DescribeStatus(ForecastEndpoint, HttpStatusCode.TooManyRequests));
 
                 case var status when !response.IsSuccessStatusCode:
                     RecordFailure(ForecastEndpoint, status);
                     logger.ForecastFailed((int)status, grid);
-                    return new ForecastFetchResult.Unavailable();
+                    return new ForecastFetchResult.Unavailable(DescribeStatus(ForecastEndpoint, status));
             }
 
             var payload = await response.Content.ReadFromJsonAsync(WeatherJsonContext.Default.NwsForecastResponse, cancellationToken);
             if (payload?.Properties is not { } properties)
             {
                 logger.ForecastPayloadEmpty(grid);
-                return new ForecastFetchResult.Unavailable();
+                return new ForecastFetchResult.Unavailable("NWS forecast response was empty.");
             }
 
             return new ForecastFetchResult.Fetched(MapForecast(grid, properties), response.Headers.ETag?.ToString(), maxAge);
@@ -128,13 +128,19 @@ internal sealed class NwsApiClient(HttpClient httpClient, WeatherTelemetry telem
             RecordFailure(ForecastEndpoint, statusCode: null);
             activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
             logger.ForecastRequestFailed(ex, grid);
-            return new ForecastFetchResult.Unavailable();
+            return new ForecastFetchResult.Unavailable(DescribeException(ForecastEndpoint, ex));
         }
     }
 
     private static bool IsUpstreamFailure(Exception exception, CancellationToken cancellationToken) =>
         exception is HttpRequestException or TaskCanceledException or ExecutionRejectedException or JsonException
         && !cancellationToken.IsCancellationRequested;
+
+    private static string DescribeStatus(string endpoint, HttpStatusCode statusCode) =>
+        string.Create(CultureInfo.InvariantCulture, $"NWS {endpoint} returned HTTP {(int)statusCode} ({statusCode}).");
+
+    private static string DescribeException(string endpoint, Exception exception) =>
+        $"NWS {endpoint} request failed: {exception.Message}";
 
     private static Forecast MapForecast(GridPoint grid, NwsForecastProperties properties) =>
         new(grid, properties.GeneratedAt, properties.UpdateTime, [.. (properties.Periods ?? []).Select(MapPeriod)]);

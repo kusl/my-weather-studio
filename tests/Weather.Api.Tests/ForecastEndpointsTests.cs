@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Weather.Api.Tests.Fakes;
 
 namespace Weather.Api.Tests;
 
@@ -39,10 +40,45 @@ public sealed class ForecastEndpointsTests : IDisposable
     {
         using var client = _factory.CreateClient();
 
-        // (0, 0) — open ocean — is treated as outside NWS coverage by the fake.
         using var response = await client.GetAsync("/api/forecast?latitude=0&longitude=0");
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Test]
+    public async Task GetForecast_when_nws_is_unavailable_returns_503_with_the_reason()
+    {
+        using var client = _factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/forecast?latitude=1&longitude=1");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        var problem = await response.Content.ReadFromJsonAsync<ApiProblem>();
+        problem.ShouldNotBeNull();
+        problem!.Detail.ShouldBe(FakeNwsApiClient.OutageReason);
+    }
+
+    [Test]
+    public async Task GetNeighborhood_when_nws_is_unavailable_returns_503()
+    {
+        using var client = _factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/forecast/neighborhood?latitude=1&longitude=1");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+    }
+
+    [Test]
+    public async Task Root_returns_a_service_index_instead_of_404()
+    {
+        using var client = _factory.CreateClient();
+
+        using var response = await client.GetAsync("/");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var index = await response.Content.ReadFromJsonAsync<ApiIndex>();
+        index.ShouldNotBeNull();
+        index!.Links.ShouldContainKey("forecast");
     }
 
     [Test]
@@ -67,4 +103,8 @@ public sealed class ForecastEndpointsTests : IDisposable
     private sealed record ApiPeriod(int Temperature, string ShortForecast);
 
     private sealed record ApiNeighborhood(double Latitude, double Longitude, ApiForecast Primary);
+
+    private sealed record ApiProblem(string? Title, string? Detail, int? Status);
+
+    private sealed record ApiIndex(string Service, Dictionary<string, string> Links);
 }

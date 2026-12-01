@@ -41,7 +41,9 @@ The projects map onto clean layers:
   each typed `HttpClient` owns its own policy, so no client ends up with two
   stacked resilience pipelines.
 - **Weather.AppHost** — the Aspire orchestrator that runs API + Web together via
-  `AddDotnetProject`.
+  `AddDotnetProject`, gates start-up on their health endpoints, and can
+  optionally put a Cloudflare quick tunnel in front of the web app (used by
+  `run.sh`).
 
 ## The request flow
 
@@ -165,15 +167,22 @@ signals appear in the Aspire dashboard with no extra configuration.
 - **JSON** uses one System.Text.Json source-generated context
   (`WeatherJsonContext`) for both the NWS wire format and the cache round-trip
   (web defaults: camelCase, case-insensitive, nulls omitted). No reflection.
-- **Outcomes** of an NWS forecast fetch are a C# 15 closed hierarchy
-  (`ForecastFetchResult.Fetched | NotModified | NotFound | Unavailable`), so the
-  compiler checks that every caller handles every case.
+- **Outcomes** are C# 15 closed hierarchies at every layer: an NWS forecast
+  fetch (`ForecastFetchResult.Fetched | NotModified | NotFound | Unavailable`), a
+  point lookup (`PointLookupResult`), and what the service returns to the API
+  (`ForecastLookupResult` / `NeighborhoodLookupResult`: `Found | NotCovered |
+  Unavailable`). The compiler checks that every caller handles every case, and
+  the API maps them to `200`, `404` and `503` — an unreachable NWS is never
+  reported as "no coverage".
 - **Logging** uses `[LoggerMessage]` source generation throughout the
   infrastructure layer (no boxing or array allocation when a level is off).
 - **Resilience** is `Microsoft.Extensions.Http.Resilience` (Polly v8): retry with
   jitter, a circuit breaker, and timeouts on the NWS client, with the attempt
   timeout taken from `Nws:RequestTimeout`. Polly rejections (timeouts, an open
-  circuit) are mapped to `Unavailable` so stale data is served instead of a 500.
+  circuit) are mapped to `Unavailable` so stale data is served instead of a 500;
+  with nothing cached the API returns `503` with the reason. The dashboard's
+  client to the API retries only transport failures, so resilience against NWS
+  lives in exactly one place.
 - **Geolocation failure is a normal path, not an exception**: the browser bridge
   always resolves a result object, and the UI branches to a manual-entry fallback
   for every failure mode, including pages served over plain HTTP on a LAN, where

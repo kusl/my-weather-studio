@@ -65,7 +65,7 @@ module checks `window.isSecureContext` first so a phone opening
 | Plain-HTTP page | "Location needs a secure connection" | manual entry + sample |
 | Position unavailable / timeout / unsupported / JS fault | "Couldn't pin down where you are" | manual entry + sample |
 | Coordinate outside NWS coverage (API 404) | "No coverage for that spot" | manual entry + sample |
-| API/network error | "The forecast didn't load" | retry + sample |
+| NWS unreachable (API 503) or API/network error | "The forecast didn't load" + technical detail | retry + sample |
 
 Geolocation needs JS interop, so it runs in `OnAfterRenderAsync(firstRender:
 true)` — never during prerender.
@@ -81,7 +81,14 @@ standard resilience handler. Its base address is `https+http://api`
   `Services:api:http` = `http://localhost:5180`, the API's default port.
 
 A `404` from the API is mapped to `null` (an expected "no coverage" outcome),
-not an exception.
+not an exception. Any other failure throws an `HttpRequestException` carrying
+the status code and the API's `ProblemDetails.detail`, which the dashboard shows
+under **Technical detail**.
+
+The client's resilience handler retries only transport failures and timeouts
+(for example while the API is still starting). It does not retry `5xx`
+responses: the API already applies retries and a circuit breaker against NWS,
+so retrying its `503` would only multiply upstream calls and delay the error.
 
 ## Running
 

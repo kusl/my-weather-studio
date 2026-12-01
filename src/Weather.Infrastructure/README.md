@@ -30,9 +30,13 @@ concerns only — it does **no caching**.
   upstream API is outside our control. A null probability-of-precipitation maps
   to `null`, not `0`. Parsing goes through the source-generated
   `WeatherJsonContext` (no reflection).
-- **Failure mapping**: `404` → `NotFound`; `429` → throttled + `Unavailable`;
-  other non-success, a transport exception, an unparseable payload, or a Polly rejection (attempt/total
-  timeout, open circuit) → `Unavailable`. Cancellation is never swallowed.
+- **Failure mapping**: `/points` returns a `PointLookupResult` and `/forecast` a
+  `ForecastFetchResult`. `404` → `NotCovered` / `NotFound`; `429` → throttled +
+  `Unavailable`; other non-success, a transport exception, an unparseable
+  payload, or a Polly rejection (attempt/total timeout, open circuit) →
+  `Unavailable` with a human-readable reason (`NWS points returned HTTP 403
+  (Forbidden).`, `NWS forecast request failed: <message>`). Cancellation is
+  never swallowed.
 - Every call is timed, tagged for metrics, and wrapped in a `Weather.Nws`
   tracing span.
 
@@ -78,7 +82,7 @@ with payloads written by earlier versions.
 only it knows the *semantic* outcome of a lookup. For a coordinate it:
 
 1. resolves metadata (cache → NWS `/points`), serving stale metadata if NWS
-   can't be reached;
+   doesn't return fresh metadata;
 2. reads the forecast cache; if fresh, returns it (and records a cache hit);
 3. otherwise calls NWS with any known ETag and switches over the closed
    `ForecastFetchResult` hierarchy:
@@ -86,7 +90,12 @@ only it knows the *semantic* outcome of a lookup. For a coordinate it:
    - **NotModified** → extend the TTL and return the cached payload (the cheapest
      path — no transfer, no re-parse);
    - **Unavailable** with a cached copy → serve it **stale** (no write);
-   - **NotFound** / unavailable-with-no-cache → `null`.
+   - **NotFound** → `ForecastLookupResult.NotCovered`;
+   - **Unavailable** with no cache → `ForecastLookupResult.Unavailable(reason)`.
+
+The user-facing methods return the closed `ForecastLookupResult` /
+`NeighborhoodLookupResult` hierarchies (`Found | NotCovered | Unavailable`),
+so the API can tell "no coverage" (`404`) from "NWS unreachable" (`503`).
 
 When a forecast is produced via the user-facing entry points, it enqueues the
 origin cell for background warming. `GetForecastByGridAsync` (used by the warmer)

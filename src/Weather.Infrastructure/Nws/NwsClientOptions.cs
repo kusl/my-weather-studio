@@ -6,7 +6,7 @@ public sealed class NwsClientOptions
 
     public string BaseUrl { get; set; } = "https://api.weather.gov";
 
-    public string UserAgent { get; set; } = "weather-dashboard/1.0 (+https://github.com/collabskus/weather)";
+    public string UserAgent { get; set; } = "my-weather-studio/1.0 (+https://github.com/kusl/my-weather-studio)";
 
     public TimeSpan DefaultForecastTtl { get; set; } = TimeSpan.FromMinutes(30);
 

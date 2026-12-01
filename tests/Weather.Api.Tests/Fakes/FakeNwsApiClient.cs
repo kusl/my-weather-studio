@@ -5,14 +5,21 @@ namespace Weather.Api.Tests.Fakes;
 
 internal sealed class FakeNwsApiClient : INwsApiClient
 {
-    public Task<PointMetadata?> GetPointMetadataAsync(GeoCoordinate coordinate, CancellationToken cancellationToken = default)
+    public const string OutageReason = "NWS points returned HTTP 503 (ServiceUnavailable).";
+
+    public Task<PointLookupResult> GetPointMetadataAsync(GeoCoordinate coordinate, CancellationToken cancellationToken = default)
     {
-        if (Math.Abs(coordinate.Latitude) < 0.001 && Math.Abs(coordinate.Longitude) < 0.001)
+        if (IsAt(coordinate, 0, 0))
         {
-            return Task.FromResult<PointMetadata?>(null);
+            return Task.FromResult<PointLookupResult>(new PointLookupResult.NotCovered());
         }
 
-        return Task.FromResult<PointMetadata?>(new PointMetadata(
+        if (IsAt(coordinate, 1, 1))
+        {
+            return Task.FromResult<PointLookupResult>(new PointLookupResult.Unavailable(OutageReason));
+        }
+
+        return Task.FromResult<PointLookupResult>(new PointLookupResult.Found(new PointMetadata(
             Query: coordinate,
             Grid: new GridPoint("AKQ", 83, 61),
             ForecastUrl: "https://api.weather.gov/gridpoints/AKQ/83,61/forecast",
@@ -20,7 +27,7 @@ internal sealed class FakeNwsApiClient : INwsApiClient
             City: "Bethel Manor",
             State: "VA",
             TimeZone: "America/New_York",
-            RadarStation: "KAKQ"));
+            RadarStation: "KAKQ")));
     }
 
     public Task<ForecastFetchResult> GetForecastAsync(GridPoint grid, string? etag = null, CancellationToken cancellationToken = default)
@@ -36,4 +43,7 @@ internal sealed class FakeNwsApiClient : INwsApiClient
 
         return Task.FromResult<ForecastFetchResult>(new ForecastFetchResult.Fetched(forecast, "\"e\"", TimeSpan.FromMinutes(30)));
     }
+
+    private static bool IsAt(GeoCoordinate coordinate, double latitude, double longitude) =>
+        Math.Abs(coordinate.Latitude - latitude) < 0.001 && Math.Abs(coordinate.Longitude - longitude) < 0.001;
 }

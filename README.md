@@ -60,20 +60,46 @@ start. With JavaScript disabled, a `<noscript>` message explains what to do.
 | Page opened over plain HTTP (e.g. a phone on your LAN) | "Location needs a secure connection" + manual entry + sample |
 | Position unavailable / timeout / unsupported | "Couldn't pin down where you are" + manual entry + sample |
 | Coordinate outside NWS coverage | "No coverage for that spot" + manual entry + sample |
-| API/network error | "The forecast didn't load" + retry + sample |
+| NWS unreachable, or API/network error | "The forecast didn't load" + the reason + retry + sample |
 
 ## Prerequisites
 
-- **.NET 11 SDK**. [`global.json`](global.json) accepts `11.0.100-rc.3` or any
-  newer 11.0 SDK (including GA and later feature bands), so the RC 3 SDK from
-  Fedora's repositories works locally while CI uses the latest stable 11.0 SDK.
+- **.NET 11 SDK** (GA). [`global.json`](global.json) pins `11.0.100` and rolls
+  forward to any later 11.0 feature band; prereleases are not accepted.
 - For the orchestrated experience, the **Aspire CLI**
   (`curl -sSL https://aspire.dev/install.sh | bash`). Aspire 17 C# AppHosts get
   the dashboard and orchestrator from the CLI bundle. Building without the CLI
   still works: the SDK's `dnx` fetches the bundle on first build.
 - No database to install — SQLite is file-based and created on first run.
+- For the public HTTPS URL on Linux, **cloudflared** on `PATH`. No Cloudflare
+  account is needed for quick tunnels.
 
 ## Run it
+
+### One command on Linux, reachable from anywhere
+
+```bash
+./run.sh
+```
+
+[`run.sh`](run.sh) runs `export.sh`, `dotnet build`, `dotnet test`, then starts
+the Aspire AppHost with a Cloudflare **quick tunnel** in front of the web app.
+When everything is healthy it prints:
+
+- **Public** — `https://<random>.trycloudflare.com`, usable from any device.
+  It is HTTPS, so browser geolocation works there too.
+- **Local web** — `http://localhost:5080`.
+- **Dashboard** — the Aspire dashboard login link (local only, never tunnelled).
+- **Log** — `artifacts/run/apphost.log`.
+
+Ctrl+C stops the AppHost, both services and the tunnel. Options:
+`--skip-export`, `--skip-tests`, `--no-tunnel`, `--help`. Only the web app is
+exposed; the browser never calls the API directly, so the API stays on
+`localhost`. The quick-tunnel hostname changes on every run.
+
+If the public URL never appears, the **tunnel** resource's console log in the
+Aspire dashboard shows cloudflared's own output. A named-tunnel
+`~/.cloudflared/config.yml` can interfere with quick tunnels.
 
 ### On your laptop, reachable from your phone
 
@@ -114,7 +140,27 @@ dotnet run --project src/Weather.AppHost
 
 This starts the API and the dashboard together and prints the Aspire dashboard
 URL for logs, traces and metrics. Aspire proxies service endpoints on
-`localhost`; use the standalone commands above for LAN access.
+`localhost`; use `run.sh` or the standalone commands above to reach the app from
+other devices.
+
+### On Windows with Visual Studio
+
+Open `weather.slnx`, set **Weather.AppHost** as the startup project and run the
+`http` profile. The tunnel is off by default (`Tunnel:Enabled` in the AppHost's
+`appsettings.json`); everything else behaves as on Linux. The API's root URL
+(the link shown in the Aspire dashboard) returns a small index of its endpoints.
+
+### When the forecast doesn't load
+
+The API answers `404` only when NWS has no grid for the coordinate. If NWS
+can't be reached — no network route, a proxy or firewall, TLS interception,
+throttling, an NWS outage — it answers `503` with the underlying reason in the
+problem `detail`, and the dashboard shows that reason under **Technical
+detail**. Check it directly:
+
+```bash
+curl -i "http://localhost:5180/api/forecast?latitude=37.0879&longitude=-76.4505"
+```
 
 ## Build and test
 
@@ -138,15 +184,17 @@ with `-warnaserror` to tighten that up.
 Four projects using **TUnit**, **bUnit 2**, **Shouldly** and **NSubstitute**:
 
 - **Weather.Core.Tests** — coordinate validation/rounding, grid geometry, the
-  closed `ForecastFetchResult` hierarchy, telemetry instruments.
+  closed result hierarchies, telemetry instruments.
 - **Weather.Infrastructure.Tests** — the NWS client against a stub handler; the
   SQLite caches against a real temp database, including compatibility with cache
   payloads written by earlier versions; the `WeatherService` cache-aside policy;
   the background warmer.
 - **Weather.Api.Tests** — the endpoints end-to-end via `WebApplicationFactory`
-  with a fake NWS source and a real SQLite cache (200 / 400 / 404).
+  with a fake NWS source and a real SQLite cache (200 / 400 / 404 / 503, and the
+  root index).
 - **Weather.Web.Tests** — the dashboard's state machine and every geolocation
-  fallback rendered with bUnit, plus the sky-state palette.
+  fallback rendered with bUnit, the sky-state palette, and how the API client
+  maps API failures.
 
 ## Project layout
 
@@ -168,6 +216,7 @@ Four projects using **TUnit**, **bUnit 2**, **Shouldly** and **NSubstitute**:
 ├─ Directory.Build.props
 ├─ Directory.Packages.props
 ├─ global.json
+├─ run.sh                       # export, build, test, run + quick tunnel
 └─ weather.slnx
 ```
 

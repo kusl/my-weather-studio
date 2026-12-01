@@ -7,8 +7,14 @@ background warming are implementation details it knows nothing about.
 
 ## Endpoints
 
-Both live under `/api/forecast` and take `latitude` and `longitude` query
-parameters.
+### `GET /`
+
+A small service index (`ServiceIndexResponse`) with links to the forecast
+endpoints, plus `openapi` and `health` in Development. It exists so the API's
+base URL — the link the Aspire dashboard shows — answers `200` instead of `404`.
+
+The forecast endpoints live under `/api/forecast` and take `latitude` and
+`longitude` query parameters.
 
 ### `GET /api/forecast?latitude={lat}&longitude={lon}`
 
@@ -17,7 +23,10 @@ The forecast for the grid cell containing the coordinate.
 - `200 OK` — a `ForecastResponse` (grid id/x/y, generated/updated timestamps,
   and the list of periods).
 - `400 Bad Request` — coordinate out of range, as a `ProblemDetails`.
-- `404 Not Found` — no NWS coverage for that coordinate.
+- `404 Not Found` — NWS has no grid for that coordinate, as a `ProblemDetails`.
+- `503 Service Unavailable` — NWS could not be reached and nothing usable was
+  cached; the `ProblemDetails.detail` carries the upstream reason (status code
+  or transport error).
 
 ### `GET /api/forecast/neighborhood?latitude={lat}&longitude={lon}`
 
@@ -27,7 +36,7 @@ background warmer has already fetched them.
 
 - `200 OK` — a `NeighborhoodResponse` (the query coordinate, the primary
   forecast, and zero-or-more neighbour forecasts).
-- `400` / `404` as above.
+- `400` / `404` / `503` as above.
 
 ## Request/response shape
 
@@ -36,7 +45,9 @@ The wire contract is decoupled from the domain model. `ForecastResponse`,
 records with `FromDomain(...)` mappers, so the public API and the internal
 `Forecast` can evolve independently. Coordinate validation uses
 `GeoCoordinate.IsValid` at the edge; invalid input returns RFC-7807
-`ProblemDetails` via `TypedResults.Problem`.
+`ProblemDetails` via `TypedResults.Problem`. The endpoints switch over the
+closed `ForecastLookupResult` / `NeighborhoodLookupResult` hierarchies, so "not
+covered" and "upstream unavailable" can never collapse into the same status.
 
 ## How it's wired (`Program.cs`)
 
@@ -54,7 +65,8 @@ ServiceDefaults, so ServiceDefaults stays app-agnostic.
 
 The pipeline uses `UseExceptionHandler` + `UseStatusCodePages` (so failures come
 back as `ProblemDetails`), maps the default health endpoints, exposes an OpenAPI
-document at `/openapi/v1.json` in Development, and maps the forecast endpoints.
+document at `/openapi/v1.json` in Development, and maps the service index and
+the forecast endpoints.
 
 Since .NET 10 the top-level `Program` class is generated as public, so the test
 project drives it with `WebApplicationFactory<Program>` without a hand-written
@@ -83,4 +95,4 @@ dashboard when run under the [AppHost](../Weather.AppHost/README.md). See
 [`Weather.Api.Tests`](../../tests/Weather.Api.Tests/) — the endpoints end-to-end
 via `WebApplicationFactory<Program>`, with the NWS client replaced by a fake and
 the cache pointed at a throwaway temp database, asserting the `200` / `400` /
-`404` behaviours and the response shape.
+`404` / `503` behaviours, the root index, and the response shape.

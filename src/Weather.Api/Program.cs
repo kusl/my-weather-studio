@@ -26,6 +26,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapDefaultEndpoints();
+app.MapServiceIndex();
 app.MapWeatherEndpoints();
 
 app.Run();

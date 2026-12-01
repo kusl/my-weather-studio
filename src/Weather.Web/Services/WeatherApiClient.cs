@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace Weather.Web.Services;
 
@@ -24,7 +25,34 @@ public sealed class WeatherApiClient(HttpClient httpClient) : IWeatherApiClient
             return null;
         }
 
-        response.EnsureSuccessStatusCode();
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new HttpRequestException(await DescribeFailureAsync(response, cancellationToken), inner: null, response.StatusCode);
+        }
+
         return await response.Content.ReadFromJsonAsync<T>(cancellationToken);
     }
+
+    private static async Task<string> DescribeFailureAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        var fallback = string.Create(
+            CultureInfo.InvariantCulture,
+            $"The weather API returned HTTP {(int)response.StatusCode} ({response.ReasonPhrase}).");
+
+        try
+        {
+            var problem = await response.Content.ReadFromJsonAsync<ProblemPayload>(cancellationToken);
+            return problem is { Detail: { Length: > 0 } detail } ? $"{fallback} {detail}" : fallback;
+        }
+        catch (JsonException)
+        {
+            return fallback;
+        }
+        catch (NotSupportedException)
+        {
+            return fallback;
+        }
+    }
+
+    private sealed record ProblemPayload(string? Title, string? Detail);
 }

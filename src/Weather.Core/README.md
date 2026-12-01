@@ -31,7 +31,14 @@ database, or a web host. Implementations live in
   MaxAge)`, `NotFound`, `Unavailable`. Each case carries only the data that makes
   sense for it, and because the hierarchy is closed the compiler checks that a
   `switch` over it handles every case. This is how the HTTP layer tells the
-  orchestrator what happened without leaking HTTP details.
+  orchestrator what happened without leaking HTTP details. `Unavailable`
+  carries an optional human-readable reason.
+- **`PointLookupResult`** — the outcome of resolving a coordinate:
+  `Found(PointMetadata)`, `NotCovered`, `Unavailable(Reason)`.
+- **`ForecastLookupResult`** / **`NeighborhoodLookupResult`** — what
+  `IWeatherService` returns: `Found(...)`, `NotCovered`, `Unavailable(Reason)`.
+  All are closed hierarchies, so callers must handle "outside NWS coverage" and
+  "NWS unreachable" separately.
 
 ### Abstractions (`Abstractions/`)
 
@@ -60,5 +67,5 @@ database, or a web host. Implementations live in
 
 [`Weather.Core.Tests`](../../tests/Weather.Core.Tests/) — validation and
 boundary behaviour, neighbourhood geometry, exhaustive matching over the fetch
-result hierarchy, and the
+and lookup result hierarchies, and the
 telemetry instruments (verified with a `MeterListener`).
