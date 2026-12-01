@@ -1,20 +1,20 @@
-    - TestResults/Weather.Web.Tests-linux-net11.0-report.html
+    - TestResults/Weather.Api.Tests-linux-net11.0-report.html
 
 Test run summary: Passed!
-  tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓7/x0/↓0] (1s 298ms)
-  tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓42/x0/↓0] (1s 247ms)
-  tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓40/x0/↓0] (1s 002ms)
-  tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (880ms)
+  tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓40/x0/↓0] (553ms)
+  tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓42/x0/↓0] (733ms)
+  tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓7/x0/↓0] (784ms)
+  tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (485ms)
 
   total: 134
   failed: 0
   succeeded: 134
   skipped: 0
-  duration: 1s 724ms
+  duration: 1s 009ms
 
-real	0m3.349s
-user	0m7.910s
-sys	0m0.942s
+real	0m2.091s
+user	0m6.236s
+sys	0m0.928s
 Restore complete (0.2s)
 
 Build succeeded in 0.2s
@@ -82,9 +82,9 @@ Project 'Weather.Web.Tests' has the following package references
 
 (A) : Auto-referenced package.
 
-real	0m1.876s
-user	0m1.527s
-sys	0m0.473s
+real	0m1.662s
+user	0m1.301s
+sys	0m0.470s
 Restore complete (0.2s)
 
 Build succeeded in 0.2s
@@ -103,9 +103,9 @@ The given project `Weather.Core.Tests` has no updates given the current sources.
 The given project `Weather.Infrastructure.Tests` has no updates given the current sources.
 The given project `Weather.Web.Tests` has no updates given the current sources.
 
-real	0m2.883s
-user	0m2.816s
-sys	0m0.492s
+real	0m5.110s
+user	0m3.632s
+sys	0m0.519s
 
 ==> Exporting repository dump
 ################################################################################
@@ -117,17 +117,17 @@ sys	0m0.492s
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-01T09:30:11-05:00
+  Generated at   : 2026-12-01T09:35:46-05:00
   Generator      : export.sh
 
 REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/dotnet/MyWeatherStudio
   Branch         : main
-  Commit (full)  : 5bf77cf8a71e50200d62a11798a940b89f4dc0c2
-  Commit (short) : 5bf77cf
-  Commit date    : 2026-12-01 09:28:55 -0500
-  Commit message : add claude response
+  Commit (full)  : ec90a14bd6a55f64bb2304b87156f3450de0eca1
+  Commit (short) : ec90a14
+  Commit date    : 2026-12-01 09:34:06 -0500
+  Commit message : run scripts
   Remote origin  : git@github.com:kusl/my-weather-studio.git
   Files included : 140
   Withheld paths : docs/llm/, docs/progress/
@@ -9919,7 +9919,7 @@ public sealed class WeatherApiClientTests
   Files dumped   : 140
   Total size     : 267.4 KiB (273844 bytes)
   Output file    : /home/kushal/src/dotnet/MyWeatherStudio/docs/llm/dump.txt
-  Completed at   : 2026-12-01T09:30:13-05:00
+  Completed at   : 2026-12-01T09:35:47-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################
@@ -9927,27 +9927,27 @@ public sealed class WeatherApiClientTests
 ==> Building (Debug)
 Restore complete (0.2s)
   Weather.Core net11.0 succeeded (0.0s) → src/Weather.Core/bin/Debug/net11.0/Weather.Core.dll
-  Weather.ServiceDefaults net11.0 succeeded (0.1s) → src/Weather.ServiceDefaults/bin/Debug/net11.0/Weather.ServiceDefaults.dll
+  Weather.ServiceDefaults net11.0 succeeded (0.0s) → src/Weather.ServiceDefaults/bin/Debug/net11.0/Weather.ServiceDefaults.dll
   Weather.AppHost net11.0 succeeded (0.1s) → src/Weather.AppHost/bin/Debug/net11.0/Weather.AppHost.dll
-  Weather.Infrastructure net11.0 succeeded (0.1s) → src/Weather.Infrastructure/bin/Debug/net11.0/Weather.Infrastructure.dll
-  Weather.Core.Tests net11.0 succeeded (0.1s) → tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll
+  Weather.Infrastructure net11.0 succeeded (0.0s) → src/Weather.Infrastructure/bin/Debug/net11.0/Weather.Infrastructure.dll
+  Weather.Core.Tests net11.0 succeeded (0.0s) → tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll
   Weather.Infrastructure.Tests net11.0 succeeded (0.1s) → tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll
   Weather.Api net11.0 succeeded (0.1s) → src/Weather.Api/bin/Debug/net11.0/Weather.Api.dll
   Weather.Api.Tests net11.0 succeeded (0.1s) → tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll
   Weather.Web net11.0 succeeded (0.3s) → src/Weather.Web/bin/Debug/net11.0/Weather.Web.dll
   Weather.Web.Tests net11.0 succeeded (0.1s) → tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll
 
-Build succeeded in 0.7s
+Build succeeded in 0.6s
 
 ==> Testing
 Running tests from tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64)
 Running tests from tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64)
 Running tests from tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64)
 Running tests from tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64)
-tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (520ms)
-tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓7/x0/↓0] (1s 716ms)
-tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓42/x0/↓0] (1s 834ms)
-tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓40/x0/↓0] (1s 900ms)
+tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (3s 265ms)
+tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓40/x0/↓0] (3s 375ms)
+tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓42/x0/↓0] (3s 591ms)
+tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓7/x0/↓0] (3s 593ms)
 
   In process file artifacts produced:
     - TestResults/Weather.Core.Tests-linux-net11.0-report.html
@@ -9956,16 +9956,16 @@ tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Test
     - TestResults/Weather.Api.Tests-linux-net11.0-report.html
 
 Test run summary: Passed!
-  tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓42/x0/↓0] (1s 834ms)
-  tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓40/x0/↓0] (1s 900ms)
-  tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (520ms)
-  tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓7/x0/↓0] (1s 716ms)
+  tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓40/x0/↓0] (3s 375ms)
+  tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓42/x0/↓0] (3s 591ms)
+  tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓45/x0/↓0] (3s 265ms)
+  tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓7/x0/↓0] (3s 593ms)
 
   total: 134
   failed: 0
   succeeded: 134
   skipped: 0
-  duration: 2s 150ms
+  duration: 3s 820ms
 
 ==> Starting the Aspire AppHost
 
@@ -9982,16 +9982,16 @@ Starting dashboard...
 
      AppHost:  Weather.AppHost.csproj                                            
                                                                                  
-   Dashboard:  http://localhost:15080/login?t=8cbe0f529429817e605ca3561bdb171c   
+   Dashboard:  http://localhost:15080/login?t=17bc528bd4b725fd61a6d1fb0e70e85a   
                                                                                  
-        Logs:  /home/kushal/.aspire/logs/cli_20261201T143017_5501d226.log        
+        Logs:  /home/kushal/.aspire/logs/cli_20261201T143553_51aa6be6.log        
                                                             
                Press CTRL+C to stop the AppHost and exit.   
 error: cloudflared did not report a quick tunnel hostname within 90s. Check the 'tunnel' resource logs in the Aspire dashboard.
 
 Stopping...
 
-real	2m10.479s
-user	0m8.149s
-sys	0m2.455s
+real	2m11.854s
+user	0m7.325s
+sys	0m2.330s
 kushal@fedora:~/src/dotnet/MyWeatherStudio$ 
