@@ -9724,4 +9724,10 @@ Weather is running.
   Logs:        /home/kushal/src/dotnet/MyWeatherStudio/artifacts/run
 
 Press Ctrl+C to stop.
+^C
+Stopping...
 
+real	411m2.010s
+user	1m23.683s
+sys	0m11.591s
+kushal@fedora:~/src/dotnet/MyWeatherStudio$ 
