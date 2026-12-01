@@ -1,247 +1,14 @@
-kushal@fedora:~/src/kotlin/terlingua-android$ cd /home/kushal/src/dotnet/MyWeatherStudio; git status; git remote show; time bash export.sh > docs/llm/vendor/claude/output.txt; cd weather; time dotnet --info; time dotnet clean; time dotnet restore; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated;
+kushal@fedora:~/src/dotnet/MyWeatherStudio/src/Weather.AppHost$ cd /home/kushal/src/dotnet/MyWeatherStudio; git status; git remote show; time bash export.sh > docs/llm/vendor/claude/output.txt; cd weather; time dotnet --info; time dotnet clean; time dotnet restore; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated;
 On branch main
-Your branch is up to date with 'origin/main'.
-
-nothing to commit, working tree clean
-origin
-
-real	0m1.608s
-user	0m0.848s
-sys	0m1.038s
-bash: cd: weather: No such file or directory
-.NET SDK:
- Version:           11.0.100
- Commit:            297acf930f
- Workload version:  11.0.100.1
- MSBuild version:   18.12.2-1.26529.118+297acf930
-
-Runtime Environment:
- OS Name:     fedora
- OS Version:  45
- OS Platform: Linux
- RID:         fedora.45-x64
- Base Path:   /usr/lib64/dotnet/sdk/11.0.100
-
-.NET workloads installed:
- [android]
-   Installation Source: SDK 11.0.100
-   Manifest Version:    37.2.31/11.0.100
-   Manifest Path:       /home/kushal/.dotnet/sdk-manifests/11.0.100/microsoft.net.sdk.android/37.2.31/WorkloadManifest.json
-   Install Type:        FileBased
-
-Configured to use workload sets when installing new manifests.
-
-Host:
-  Version:      11.0.0
-  Architecture: x64
-  Commit:       297acf930f
-
-.NET SDKs installed:
-  10.0.115 [/usr/lib64/dotnet/sdk]
-  11.0.100 [/usr/lib64/dotnet/sdk]
-
-.NET runtimes installed:
-  Microsoft.AspNetCore.App 10.0.15 [/usr/lib64/dotnet/shared/Microsoft.AspNetCore.App]
-  Microsoft.AspNetCore.App 11.0.0 [/usr/lib64/dotnet/shared/Microsoft.AspNetCore.App]
-  Microsoft.NETCore.App 10.0.15 [/usr/lib64/dotnet/shared/Microsoft.NETCore.App]
-  Microsoft.NETCore.App 11.0.0 [/usr/lib64/dotnet/shared/Microsoft.NETCore.App]
-
-Other architectures found:
-  None
-
-Environment variables:
-  Not set
-
-global.json file:
-  /home/kushal/src/dotnet/MyWeatherStudio/global.json
-
-Learn more:
-  https://aka.ms/dotnet/info
-
-Download .NET:
-  https://aka.ms/dotnet/download
-
-real	0m0.041s
-user	0m0.011s
-sys	0m0.018s
-
-Build succeeded in 0.8s
-
-real	0m1.057s
-user	0m0.130s
-sys	0m0.051s
-Restore complete (0.9s)
-
-Build succeeded in 1.0s
-
-real	0m1.078s
-user	0m0.149s
-sys	0m0.035s
-Restore complete (0.3s)
-  Weather.Core net11.0 succeeded (1.9s) → src/Weather.Core/bin/Debug/net11.0/Weather.Core.dll
-  Weather.ServiceDefaults net11.0 succeeded (1.9s) → src/Weather.ServiceDefaults/bin/Debug/net11.0/Weather.ServiceDefaults.dll
-  Weather.AppHost net11.0 succeeded (2.0s) → src/Weather.AppHost/bin/Debug/net11.0/Weather.AppHost.dll
-  Weather.Core.Tests net11.0 succeeded (1.1s) → tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll
-  Weather.Infrastructure net11.0 succeeded (1.2s) → src/Weather.Infrastructure/bin/Debug/net11.0/Weather.Infrastructure.dll
-  Weather.Infrastructure.Tests net11.0 succeeded (0.8s) → tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll
-  Weather.Web net11.0 succeeded (2.2s) → src/Weather.Web/bin/Debug/net11.0/Weather.Web.dll
-  Weather.Api net11.0 succeeded (1.1s) → src/Weather.Api/bin/Debug/net11.0/Weather.Api.dll
-  Weather.Web.Tests net11.0 succeeded (0.6s) → tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll
-  Weather.Api.Tests net11.0 succeeded (0.6s) → tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll
-
-Build succeeded in 5.1s
-
-real	0m5.193s
-user	0m0.958s
-sys	0m0.128s
-Running tests from tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64)
-Running tests from tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64)
-Running tests from tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64)
-Running tests from tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64)
-tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓41/x0/↓0] (679ms)
-tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓36/x0/↓0] (804ms)
-tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓4/x0/↓0] (1s 134ms)
-tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓39/x0/↓0] (1s 064ms)
-
-  In process file artifacts produced:
-    - TestResults/Weather.Core.Tests-linux-net11.0-report.html
-    - TestResults/Weather.Infrastructure.Tests-linux-net11.0-report.html
-    - TestResults/Weather.Api.Tests-linux-net11.0-report.html
-    - TestResults/Weather.Web.Tests-linux-net11.0-report.html
-
-Test run summary: Passed!
-  tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓4/x0/↓0] (1s 134ms)
-  tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓39/x0/↓0] (1s 064ms)
-  tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓36/x0/↓0] (804ms)
-  tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓41/x0/↓0] (679ms)
-
-  total: 120
-  failed: 0
-  succeeded: 120
-  skipped: 0
-  duration: 1s 535ms
-
-real	0m3.200s
-user	0m7.299s
-sys	0m0.947s
-Restore complete (0.2s)
-
-Build succeeded in 0.2s
-Project 'Weather.Api' has the following package references
-   [net11.0]: 
-   Top-level Package                   Requested   Resolved
-   > Microsoft.AspNetCore.OpenApi      11.0.0      11.0.0  
-
-Project 'Weather.AppHost' has the following package references
-   [net11.0]: 
-   Top-level Package             Requested   Resolved
-   > Aspire.Hosting.AppHost      17.0.0      17.0.0  
-   > Aspire.Hosting.Dotnet       17.0.0      17.0.0  
-
-Project 'Weather.Core' has the following package references
-   [net11.0]: No packages were found for this framework.
-Project 'Weather.Infrastructure' has the following package references
-   [net11.0]: 
-   Top-level Package                           Requested   Resolved
-   > Dapper                                    2.1.100     2.1.100 
-   > Microsoft.Data.Sqlite                     11.0.0      11.0.0  
-   > Microsoft.Extensions.Http.Resilience      11.0.1      11.0.1  
-
-Project 'Weather.ServiceDefaults' has the following package references
-   [net11.0]: 
-   Top-level Package                                   Requested   Resolved
-   > Microsoft.Extensions.ServiceDiscovery             11.0.1      11.0.1  
-   > OpenTelemetry.Exporter.OpenTelemetryProtocol      1.21.0      1.21.0  
-   > OpenTelemetry.Extensions.Hosting                  1.21.0      1.21.0  
-   > OpenTelemetry.Instrumentation.AspNetCore          1.21.0      1.21.0  
-   > OpenTelemetry.Instrumentation.Http                1.21.0      1.21.0  
-
-Project 'Weather.Web' has the following package references
-   [net11.0]: 
-   Top-level Package                                  Requested    Resolved
-   > Microsoft.AspNetCore.App.Internal.Assets   (A)   [11.0.0, )   11.0.0  
-   > Microsoft.Extensions.Http.Resilience             11.0.1       11.0.1  
-
-Project 'Weather.Api.Tests' has the following package references
-   [net11.0]: 
-   Top-level Package                       Requested   Resolved
-   > Microsoft.AspNetCore.Mvc.Testing      11.0.0      11.0.0  
-   > Shouldly                              4.3.0       4.3.0   
-   > TUnit                                 1.87.12     1.87.12 
-
-Project 'Weather.Core.Tests' has the following package references
-   [net11.0]: 
-   Top-level Package      Requested   Resolved
-   > Shouldly             4.3.0       4.3.0   
-   > TUnit                1.87.12     1.87.12 
-
-Project 'Weather.Infrastructure.Tests' has the following package references
-   [net11.0]: 
-   Top-level Package      Requested   Resolved
-   > NSubstitute          6.2.0       6.2.0   
-   > Shouldly             4.3.0       4.3.0   
-   > TUnit                1.87.12     1.87.12 
-
-Project 'Weather.Web.Tests' has the following package references
-   [net11.0]: 
-   Top-level Package      Requested   Resolved
-   > bunit                2.15.2      2.15.2  
-   > Shouldly             4.3.0       4.3.0   
-   > TUnit                1.87.12     1.87.12 
-
-(A) : Auto-referenced package.
-
-real	0m2.029s
-user	0m1.634s
-sys	0m0.540s
-Restore complete (0.2s)
-
-Build succeeded in 0.2s
-
-The following sources were used:
-   https://api.nuget.org/v3/index.json
-
-The given project `Weather.Api` has no updates given the current sources.
-The given project `Weather.AppHost` has no updates given the current sources.
-The given project `Weather.Core` has no updates given the current sources.
-The given project `Weather.Infrastructure` has no updates given the current sources.
-The given project `Weather.ServiceDefaults` has no updates given the current sources.
-The given project `Weather.Web` has no updates given the current sources.
-Project `Weather.Api.Tests` has the following updates to its packages
-   [net11.0]: 
-   Top-level Package      Requested   Resolved   Latest
-   > TUnit                1.87.12     1.87.12    1.90.0
-
-Project `Weather.Core.Tests` has the following updates to its packages
-   [net11.0]: 
-   Top-level Package      Requested   Resolved   Latest
-   > TUnit                1.87.12     1.87.12    1.90.0
-
-Project `Weather.Infrastructure.Tests` has the following updates to its packages
-   [net11.0]: 
-   Top-level Package      Requested   Resolved   Latest
-   > TUnit                1.87.12     1.87.12    1.90.0
-
-Project `Weather.Web.Tests` has the following updates to its packages
-   [net11.0]: 
-   Top-level Package      Requested   Resolved   Latest
-   > TUnit                1.87.12     1.87.12    1.90.0
-
-
-real	0m5.237s
-user	0m4.249s
-sys	0m0.561s
-kushal@fedora:~/src/dotnet/MyWeatherStudio$ cd /home/kushal/src/dotnet/MyWeatherStudio; git status; git remote show; time bash export.sh > docs/llm/vendor/claude/output.txt; cd weather; time dotnet --info; time dotnet clean; time dotnet restore; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated;
-On branch main
-Your branch is ahead of 'origin/main' by 2 commits.
+Your branch is ahead of 'origin/main' by 1 commit.
   (use "git push" to publish your local commits)
 
 nothing to commit, working tree clean
 origin
 
-real	0m1.672s
-user	0m0.898s
-sys	0m1.053s
+real	0m1.755s
+user	0m0.886s
+sys	0m1.150s
 bash: cd: weather: No such file or directory
 .NET SDK:
  Version:           11.0.100
@@ -295,47 +62,47 @@ Learn more:
 Download .NET:
   https://aka.ms/dotnet/download
 
-real	0m0.021s
-user	0m0.014s
-sys	0m0.007s
+real	0m0.044s
+user	0m0.015s
+sys	0m0.016s
 
-Build succeeded in 0.2s
+Build succeeded in 0.9s
 
-real	0m0.283s
-user	0m0.100s
-sys	0m0.032s
-Restore complete (1.5s)
+real	0m1.152s
+user	0m0.130s
+sys	0m0.051s
+Restore complete (0.4s)
 
-Build succeeded in 1.6s
+Build succeeded in 0.5s
 
-real	0m1.678s
-user	0m0.204s
-sys	0m0.031s
-Restore complete (0.1s)
-  Weather.Core net11.0 succeeded (0.2s) → src/Weather.Core/bin/Debug/net11.0/Weather.Core.dll
-  Weather.ServiceDefaults net11.0 succeeded (0.2s) → src/Weather.ServiceDefaults/bin/Debug/net11.0/Weather.ServiceDefaults.dll
-  Weather.AppHost net11.0 succeeded (0.3s) → src/Weather.AppHost/bin/Debug/net11.0/Weather.AppHost.dll
-  Weather.Core.Tests net11.0 succeeded (0.7s) → tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll
-  Weather.Infrastructure net11.0 succeeded (1.1s) → src/Weather.Infrastructure/bin/Debug/net11.0/Weather.Infrastructure.dll
-  Weather.Web net11.0 succeeded (1.2s) → src/Weather.Web/bin/Debug/net11.0/Weather.Web.dll
-  Weather.Api net11.0 succeeded (0.6s) → src/Weather.Api/bin/Debug/net11.0/Weather.Api.dll
-  Weather.Infrastructure.Tests net11.0 succeeded (0.6s) → tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll
-  Weather.Web.Tests net11.0 succeeded (0.4s) → tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll
-  Weather.Api.Tests net11.0 succeeded (0.4s) → tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll
+real	0m0.594s
+user	0m0.108s
+sys	0m0.033s
+Restore complete (0.2s)
+  Weather.Core net11.0 succeeded (1.9s) → src/Weather.Core/bin/Debug/net11.0/Weather.Core.dll
+  Weather.ServiceDefaults net11.0 succeeded (2.0s) → src/Weather.ServiceDefaults/bin/Debug/net11.0/Weather.ServiceDefaults.dll
+  Weather.AppHost net11.0 succeeded (2.0s) → src/Weather.AppHost/bin/Debug/net11.0/Weather.AppHost.dll
+  Weather.Core.Tests net11.0 succeeded (1.1s) → tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll
+  Weather.Infrastructure net11.0 succeeded (1.3s) → src/Weather.Infrastructure/bin/Debug/net11.0/Weather.Infrastructure.dll
+  Weather.Infrastructure.Tests net11.0 succeeded (0.9s) → tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll
+  Weather.Web net11.0 succeeded (2.3s) → src/Weather.Web/bin/Debug/net11.0/Weather.Web.dll
+  Weather.Api net11.0 succeeded (1.1s) → src/Weather.Api/bin/Debug/net11.0/Weather.Api.dll
+  Weather.Web.Tests net11.0 succeeded (0.6s) → tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll
+  Weather.Api.Tests net11.0 succeeded (0.6s) → tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll
 
-Build succeeded in 2.4s
+Build succeeded in 5.2s
 
-real	0m2.505s
-user	0m0.356s
-sys	0m0.042s
+real	0m5.321s
+user	0m0.456s
+sys	0m0.051s
 Running tests from tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64)
-Running tests from tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64)
-Running tests from tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64)
 Running tests from tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64)
-tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓36/x0/↓0] (733ms)
+Running tests from tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64)
+Running tests from tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64)
 tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓41/x0/↓0] (770ms)
-tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓39/x0/↓0] (806ms)
-tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓4/x0/↓0] (815ms)
+tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓36/x0/↓0] (1s 014ms)
+tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓39/x0/↓0] (1s 210ms)
+tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓4/x0/↓0] (1s 307ms)
 
   In process file artifacts produced:
     - TestResults/Weather.Core.Tests-linux-net11.0-report.html
@@ -344,21 +111,21 @@ tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) pa
     - TestResults/Weather.Api.Tests-linux-net11.0-report.html
 
 Test run summary: Passed!
-  tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓36/x0/↓0] (733ms)
-  tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓39/x0/↓0] (806ms)
+  tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓36/x0/↓0] (1s 014ms)
+  tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓4/x0/↓0] (1s 307ms)
   tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓41/x0/↓0] (770ms)
-  tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓4/x0/↓0] (815ms)
+  tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓39/x0/↓0] (1s 210ms)
 
   total: 120
   failed: 0
   succeeded: 120
   skipped: 0
-  duration: 1s 091ms
+  duration: 1s 807ms
 
-real	0m2.348s
-user	0m6.568s
-sys	0m0.903s
-Restore complete (0.1s)
+real	0m3.416s
+user	0m7.814s
+sys	0m1.055s
+Restore complete (0.2s)
 
 Build succeeded in 0.2s
 Project 'Weather.Api' has the following package references
@@ -425,9 +192,9 @@ Project 'Weather.Web.Tests' has the following package references
 
 (A) : Auto-referenced package.
 
-real	0m1.741s
-user	0m1.460s
-sys	0m0.473s
+real	0m2.049s
+user	0m1.784s
+sys	0m0.545s
 Restore complete (0.2s)
 
 Build succeeded in 0.2s
@@ -441,431 +208,28 @@ The given project `Weather.Core` has no updates given the current sources.
 The given project `Weather.Infrastructure` has no updates given the current sources.
 The given project `Weather.ServiceDefaults` has no updates given the current sources.
 The given project `Weather.Web` has no updates given the current sources.
-The given project `Weather.Api.Tests` has no updates given the current sources.
-The given project `Weather.Core.Tests` has no updates given the current sources.
-The given project `Weather.Infrastructure.Tests` has no updates given the current sources.
-The given project `Weather.Web.Tests` has no updates given the current sources.
+Project `Weather.Api.Tests` has the following updates to its packages
+   [net11.0]: 
+   Top-level Package      Requested   Resolved   Latest
+   > TUnit                1.90.0      1.90.0     1.90.1
 
-real	0m2.366s
-user	0m2.146s
-sys	0m0.475s
-kushal@fedora:~/src/dotnet/MyWeatherStudio$ echo 'export PATH="$PATH:$HOME/.dotnet/tools"' >> ~/.bashrc
-kushal@fedora:~/src/dotnet/MyWeatherStudio$ source ~/.bashrc 
+Project `Weather.Core.Tests` has the following updates to its packages
+   [net11.0]: 
+   Top-level Package      Requested   Resolved   Latest
+   > TUnit                1.90.0      1.90.0     1.90.1
+
+Project `Weather.Infrastructure.Tests` has the following updates to its packages
+   [net11.0]: 
+   Top-level Package      Requested   Resolved   Latest
+   > TUnit                1.90.0      1.90.0     1.90.1
+
+Project `Weather.Web.Tests` has the following updates to its packages
+   [net11.0]: 
+   Top-level Package      Requested   Resolved   Latest
+   > TUnit                1.90.0      1.90.0     1.90.1
+
+
+real	0m5.698s
+user	0m4.238s
+sys	0m0.525s
 kushal@fedora:~/src/dotnet/MyWeatherStudio$ 
-kushal@fedora:~/src/dotnet/MyWeatherStudio$ kushal@fedora:~/src/kotlin/terlingua-android$ cd /home/kushal/src/dotnet/MyWeatherStudio; git status; git remote show; time bash export.sh > docs/llm/vendor/claude/output.txt; cd weather; time dotnet --info; time dotnet clean; time dotnet restore; time dotnet build; time dotnet test; time dotnet list package; time dotnet list package --outdated;
-On branch main
-Your branch is up to date with 'origin/main'.
-
-nothing to commit, working tree clean
-origin
-
-real    0m1.608s
-user    0m0.848s
-sys     0m1.038s
-bash: cd: weather: No such file or directory
-.NET SDK:
- Version:           11.0.100
- Commit:            297acf930f
- Workload version:  11.0.100.1
- MSBuild version:   18.12.2-1.26529.118+297acf930
-
-Runtime Environment:
- OS Name:     fedora
- OS Version:  45
- OS Platform: Linux
- RID:         fedora.45-x64
- Base Path:   /usr/lib64/dotnet/sdk/11.0.100
-
-.NET workloads installed:
- [android]
-   Installation Source: SDK 11.0.100
-   Manifest Version:    37.2.31/11.0.100
-   Manifest Path:       /home/kushal/.dotnet/sdk-manifests/11.0.100/microsoft.net.sdk.android/37.2.31/WorkloadManifest.json
-   Install Type:        FileBased
-
-Configured to use workload sets when installing new manifests.
-
-Host:
-  Version:      11.0.0
-  Architecture: x64
-  Commit:       297acf930f
-
-.NET SDKs installed:
-  10.0.115 [/usr/lib64/dotnet/sdk]
-  11.0.100 [/usr/lib64/dotnet/sdk]
-
-.NET runtimes installed:
-  Microsoft.AspNetCore.App 10.0.15 [/usr/lib64/dotnet/shared/Microsoft.AspNetCore.App]
-  Microsoft.AspNetCore.App 11.0.0 [/usr/lib64/dotnet/shared/Microsoft.AspNetCore.App]
-  Microsoft.NETCore.App 10.0.15 [/usr/lib64/dotnet/shared/Microsoft.NETCore.App]
-  Microsoft.NETCore.App 11.0.0 [/usr/lib64/dotnet/shared/Microsoft.NETCore.App]
-
-Other architectures found:
-  None
-
-Environment variables:
-  Not set
-
-global.json file:
-  /home/kushal/src/dotnet/MyWeatherStudio/global.json
-
-Learn more:
-  https://aka.ms/dotnet/info
-
-Download .NET:
-  https://aka.ms/dotnet/download
-
-real    0m0.041s
-user    0m0.011s
-sys     0m0.018s
-
-Build succeeded in 0.8s
-
-real    0m1.057s
-user    0m0.130s
-sys     0m0.051s
-Restore complete (0.9s)
-
-Build succeeded in 1.0s
-
-real    0m1.078s
-user    0m0.149s
-sys     0m0.035s
-Restore complete (0.3s)
-  Weather.Core net11.0 succeeded (1.9s) → src/Weather.Core/bin/Debug/net11.0/Weather.Core.dll
-  Weather.ServiceDefaults net11.0 succeeded (1.9s) → src/Weather.ServiceDefaults/bin/Debug/net11.0/Weather.ServiceDefaults.dll
-  Weather.AppHost net11.0 succeeded (2.0s) → src/Weather.AppHost/bin/Debug/net11.0/Weather.AppHost.dll
-  Weather.Core.Tests net11.0 succeeded (1.1s) → tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll
-  Weather.Infrastructure net11.0 succeeded (1.2s) → src/Weather.Infrastructure/bin/Debug/net11.0/Weather.Infrastructure.dll
-  Weather.Infrastructure.Tests net11.0 succeeded (0.8s) → tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll
-  Weather.Web net11.0 succeeded (2.2s) → src/Weather.Web/bin/Debug/net11.0/Weather.Web.dll
-  Weather.Api net11.0 succeeded (1.1s) → src/Weather.Api/bin/Debug/net11.0/Weather.Api.dll
-  Weather.Web.Tests net11.0 succeeded (0.6s) → tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll
-  Weather.Api.Tests net11.0 succeeded (0.6s) → tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll
-
-Build succeeded in 5.1s
-
-real    0m5.193s
-user    0m0.958s
-sys     0m0.128s
-Running tests from tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64)
-Running tests from tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64)
-Running tests from tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64)
-Running tests from tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64)
-tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓41/x0/↓0] (679ms)
-tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓36/x0/↓0] (804ms)
-tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓4/x0/↓0] (1s 134ms)
-tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓39/x0/↓0] (1s 064ms)
-
-  In process file artifacts produced:
-    - TestResults/Weather.Core.Tests-linux-net11.0-report.html
-    - TestResults/Weather.Infrastructure.Tests-linux-net11.0-report.html
-    - TestResults/Weather.Api.Tests-linux-net11.0-report.html
-    - TestResults/Weather.Web.Tests-linux-net11.0-report.html
-
-Test run summary: Passed!
-  tests/Weather.Api.Tests/bin/Debug/net11.0/Weather.Api.Tests.dll (net11.0|x64) passed [✓4/x0/↓0] (1s 134ms)
-  tests/Weather.Web.Tests/bin/Debug/net11.0/Weather.Web.Tests.dll (net11.0|x64) passed [✓39/x0/↓0] (1s 064ms)
-  tests/Weather.Infrastructure.Tests/bin/Debug/net11.0/Weather.Infrastructure.Tests.dll (net11.0|x64) passed [✓36/x0/↓0] (804ms)
-  tests/Weather.Core.Tests/bin/Debug/net11.0/Weather.Core.Tests.dll (net11.0|x64) passed [✓41/x0/↓0] (679ms)
-
-  total: 120
-  failed: 0
-  succeeded: 120
-  skipped: 0
-  duration: 1s 535ms
-
-real    0m3.200s
-user    0m7.299s
-sys     0m0.947s
-Restore complete (0.2s)
-
-Build succeeded in 0.2s
-Project 'Weather.Api' has the following package references
-   [net11.0]: 
-   Top-level Package                   Requested   Resolved
-   > Microsoft.AspNetCore.OpenApi      11.0.0      11.0.0  
-
-Project 'Weather.AppHost' has the following package references
-   [net11.0]: 
-   Top-level Package             Requested   Resolved
-   > Aspire.Hosting.AppHost      17.0.0      17.0.0  
-   > Aspire.Hosting.Dotnet       17.0.0      17.0.0  
-
-Project 'Weather.Core' has the following package references
-   [net11.0]: No packages were found for this framework.
-Project 'Weather.Infrastructure' has the following package references
-   [net11.0]: 
-   Top-level Package                           Requested   Resolved
-   > Dapper                                    2.1.100     2.1.100 
-   > Microsoft.Data.Sqlite                     11.0.0      11.0.0  
-   > Microsoft.Extensions.Http.Resilience      11.0.1      11.0.1  
-
-Project 'Weather.ServiceDefaults' has the following package references
-   [net11.0]: 
-   Top-level Package                                   Requested   Resolved
-   > Microsoft.Extensions.ServiceDiscovery             11.0.1      11.0.1  
-   > OpenTelemetry.Exporter.OpenTelemetryProtocol      1.21.0      1.21.0  
-   > OpenTelemetry.Extensions.Hosting                  1.21.0      1.21.0  
-   > OpenTelemetry.Instrumentation.AspNetCore          1.21.0      1.21.0  
-   > OpenTelemetry.Instrumentation.Http                1.21.0      1.21.0  
-
-Project 'Weather.Web' has the following package references
-   [net11.0]: 
-   Top-level Package                                  Requested    Resolved
-   > Microsoft.AspNetCore.App.Internal.Assets   (A)   [11.0.0, )   11.0.0  
-   > Microsoft.Extensions.Http.Resilience             11.0.1       11.0.1  
-
-Project 'Weather.Api.Tests' has the following package references
-   [net11.0]: 
-   Top-level Package                       Requested   Resolved
-   > Microsoft.AspNetCore.Mvc.Testing      11.0.0      11.0.0  
-   > Shouldly                              4.3.0       4.3.0   
-   > TUnit                                 1.87.12     1.87.12 
-
-Project 'Weather.Core.Tests' has the following package references
-   [net11.0]: 
-   Top-level Package      Requested   Resolved
-   > Shouldly             4.3.0       4.3.0   
-   > TUnit                1.87.12     1.87.12 
-
-Project 'Weather.Infrastructure.Tests' has the following package references
-   [net11.0]: 
-   Top-level Package      Requested   Resolved
-   > NSubstitute          6.2.0       6.2.0   
-   > Shouldly             4.3.0       4.3.0   
-kushal@fedora:~/src/dotnet/MyWeatherStudio$ source ~/.bashrc 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-kushal@fedora:~/src/dotnet/MyWeatherStudio$ cd ~/src/dotnet/MyWeatherStudio/src/Weather.AppHost && aspire run
-🚨 Developer certificates may not be fully trusted (trust exit code was: PartiallyFailedToTrustTheCertificate).
-
-     AppHost:  Weather.AppHost.csproj                                            
-                                                                                 
-   Dashboard:  http://localhost:15080/login?t=df9d847856e1e92c2b679b13cd7d7987   
-                                                                                 
-        Logs:  /home/kushal/.aspire/logs/cli_20261130T192454_b21fe65d.log        
-                                                            
-               Press CTRL+C to stop the AppHost and exit.   
-^C
-🛑 Stopping Aspire.
-kushal@fedora:~/src/dotnet/MyWeatherStudio/src/Weather.AppHost$ cd ~/src/dotnet/MyWeatherStudio/src/Weather.AppHost && aspire run
-🚨 Developer certificates may not be fully trusted (trust exit code was: PartiallyFailedToTrustTheCertificate).
-
-     AppHost:  Weather.AppHost.csproj                                            
-                                                                                 
-   Dashboard:  http://localhost:15080/login?t=544a5d0c14c94f4ab579d9d0d8867ec5   
-                                                                                 
-        Logs:  /home/kushal/.aspire/logs/cli_20261130T192818_c3b8dbeb.log        
-                                                            
-               Press CTRL+C to stop the AppHost and exit.   
-	^C^
-🛑 Stopping Aspire.
-kushal@fedora:~/src/dotnet/MyWeatherStudio/src/Weather.AppHost$ 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
