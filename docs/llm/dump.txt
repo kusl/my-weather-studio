@@ -7,17 +7,17 @@
 
 DUMP METADATA
 ═════════════════════════════════════════════════════════════════════════════════
-  Generated at   : 2026-12-01T09:00:28-05:00
+  Generated at   : 2026-12-01T09:01:43-05:00
   Generator      : export.sh
 
 REPOSITORY METADATA
 ═════════════════════════════════════════════════════════════════════════════════
   Repository root: /home/kushal/src/dotnet/MyWeatherStudio
   Branch         : main
-  Commit (full)  : 3fa62be2c0fb80105f818431069561f86e872e65
-  Commit (short) : 3fa62be
-  Commit date    : 2026-12-01 08:12:16 -0500
-  Commit message : run scripts
+  Commit (full)  : 19a7202f8875c2f0e09606de1aacd7eeeea63fd8
+  Commit (short) : 19a7202
+  Commit date    : 2026-12-01 09:01:36 -0500
+  Commit message : update tunit
   Remote origin  : git@github.com:kusl/my-weather-studio.git
   Files included : 130
   Withheld paths : docs/llm/, docs/progress/
@@ -1107,7 +1107,7 @@ Thumbs.db
 --- METADATA ---
   Relative path:         Directory.Packages.props
   Size:                  1.9 KiB (1935 bytes)
-  SHA-256:               d5560dbf80cfb50fc2885575380eeccc18ef5ac5627674c0a484fb1cab09d904
+  SHA-256:               4694a0a0bfc44b014901643d1d053fe54e3cdbcdf363418cbe7833f0df1041d9
 
 --- CONTENT ---
 <Project>
@@ -1146,7 +1146,7 @@ Thumbs.db
   </ItemGroup>
 
   <ItemGroup Label="Testing">
-    <PackageVersion Include="TUnit" Version="1.90.0" />
+    <PackageVersion Include="TUnit" Version="1.90.1" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="bunit" Version="2.15.2" />
@@ -8899,7 +8899,7 @@ public sealed class SkyPaletteTests
   Files dumped   : 130
   Total size     : 236.1 KiB (241777 bytes)
   Output file    : /home/kushal/src/dotnet/MyWeatherStudio/docs/llm/dump.txt
-  Completed at   : 2026-12-01T09:00:29-05:00
+  Completed at   : 2026-12-01T09:01:45-05:00
 ################################################################################
 # END OF DUMP
 ################################################################################
