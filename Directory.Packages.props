@@ -3,8 +3,8 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-    <AspireVersion>17.0.1</AspireVersion>
-    <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
+    <AspireVersion>17.0.2</AspireVersion>
+    <OpenTelemetryVersion>1.22.0</OpenTelemetryVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Data access">
@@ -34,7 +34,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Testing">
-    <PackageVersion Include="TUnit" Version="1.92.1" />
+    <PackageVersion Include="TUnit" Version="1.95.9" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="bunit" Version="2.15.2" />
